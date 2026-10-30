@@ -12,5 +12,7 @@ public sealed class GpuTestFixture
         KernelModuleLoader.Load<int>(Gpu, KernelWorkloads.Sorting);
         KernelModuleLoader.Load<float>(Gpu, KernelWorkloads.Statistics);
         KernelModuleLoader.Load<int>(Gpu, KernelWorkloads.Statistics);
+        KernelModuleLoader.Load<float>(Gpu, KernelWorkloads.Fourier);
+        KernelModuleLoader.Load<int>(Gpu, KernelWorkloads.Fourier);
     }
 }

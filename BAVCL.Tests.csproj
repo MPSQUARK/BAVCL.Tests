@@ -26,7 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\BAVCL\BAVCL.csproj" />
+    <ProjectReference Include="..\BAVCL-fft\BAVCL.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -42,6 +42,8 @@
     <Content Remove="BAVCL.Samples\**" />
     <Compile Remove="Tests\Graphs\**" />
     <None Remove="Tests\Graphs\**" />
+    <!-- Obsolete A/B draft tests depend on removed internal reference helpers. -->
+    <Compile Remove="Tests\Core\Mask\MaskCompactionAbTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
