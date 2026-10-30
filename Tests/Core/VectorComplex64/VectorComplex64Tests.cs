@@ -1,0 +1,191 @@
+using System.Numerics;
+using BAVCL.Modules.Sorting;
+using BAVCL.Tests.Helpers;
+
+namespace BAVCL.Tests.Core.VectorComplex64Tests;
+
+public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(fixture)
+{
+	static Complex[] Values =>
+		[new(3, 4), new(-1, 2), new(0, -2), new(1, 0)];
+
+	[Fact]
+	public void ConstructionAndCopyPreserveValuesAndShape()
+	{
+		var vector = new VectorComplex64(Gpu, Values, columns: 2);
+
+		vector.Length.Should().Be(4);
+		vector.Columns.Should().Be(2);
+		vector.ToArray().Should().Equal(Values);
+		vector.Copy().Equals(vector).Should().BeTrue();
+	}
+
+	[Fact]
+	public void ArithmeticUsesSystemNumericsComplex()
+	{
+		var left = new VectorComplex64(Gpu, [new(1, 2), new(3, -4)]);
+		var right = new VectorComplex64(Gpu, [new(5, -1), new(-2, 3)]);
+
+		(left + right).ToArray().Should().Equal([new(6, 1), new(1, -1)]);
+		(left * right).ToArray().Should().Equal([new(7, 9), new(6, 17)]);
+		(left / right).ToArray().Should().Equal([new Complex(1, 2) / new Complex(5, -1), new Complex(3, -4) / new Complex(-2, 3)]);
+	}
+
+	[Fact]
+	public void FunctionsAndSignedZeroArePreservedBySystemNumerics()
+	{
+		var vector = new VectorComplex64(Gpu, [new(0, -0.0), new(1, 2)]);
+
+		vector.Conjugate().ToArray()[0].Imaginary.Should().Be(0);
+		vector.Exp().ToArray().Should().Equal(vector.ToArray().Select(Complex.Exp));
+		BitConverter.DoubleToInt64Bits(vector.ToArray()[0].Imaginary)
+			.Should().Be(BitConverter.DoubleToInt64Bits(-0.0));
+	}
+
+	[Fact]
+	public void EqualityIsComponentWiseAndFiltersAndPartitions()
+	{
+		var vector = new VectorComplex64(Gpu, Values);
+		var same = new VectorComplex64(Gpu, Values);
+		var mask = new Mask(Gpu, [true, false, true, false]);
+
+		vector.CompareEqualsX(same).ToBoolArray().Should().Equal([true, true, true, true]);
+		(vector | mask).ToArray().Should().Equal([Values[0], Values[2]]);
+		var parts = vector / mask;
+		parts.TrueLanes.ToArray().Should().Equal([Values[0], Values[2]]);
+		parts.FalseLanes.ToArray().Should().Equal([Values[1], Values[3]]);
+	}
+
+	[Fact]
+	public void SortModesAndArgsortAreExplicit()
+	{
+		var vector = new VectorComplex64(Gpu, [new(1, 5), new(1, -1), new(-2, 0), new(0, 3)]);
+
+		vector.Sort(ComplexSortMode.Complex).ToArray()
+			.Should().Equal([new(-2, 0), new(0, 3), new(1, -1), new(1, 5)]);
+		vector.Sort(ComplexSortMode.Magnitude).ToArray()
+			.Should().Equal([new(1, -1), new(-2, 0), new(0, 3), new(1, 5)]);
+		vector.Argsort(ComplexSortMode.Real).ToArray().Should().Equal([2, 3, 1, 0]);
+	}
+
+	[Fact]
+	public void GpuSortAndArgsortUseTheComplexDevicePath()
+	{
+		var vector = new VectorComplex64(Gpu, Values);
+
+		vector.SortX().ToArray().Should().Equal(
+			Values.OrderBy(value => value.Magnitude).ThenBy(value => value.Real).ThenBy(value => value.Imaginary));
+		vector.ArgsortX(ComplexSortMode.Real).ToArray().Should().Equal([1, 2, 3, 0]);
+	}
+
+	[Fact]
+	public void KernelLoadingCompilesPairRepresentation()
+	{
+		KernelModuleLoader.Load<Complex>(Gpu, KernelDomain.Arithmetic, KernelDomain.Mask);
+	}
+
+	[Fact]
+	public void GpuArithmeticAndMasksExecuteOnPairRepresentation()
+	{
+		var left = new VectorComplex64(Gpu, [new(1, 2), new(3, -4)]);
+		var right = new VectorComplex64(Gpu, [new(5, -1), new(-2, 3)]);
+		var mask = new Mask(Gpu, [true, false]);
+
+		left.AddX(right).ToArray().Should().Equal([new(6, 1), new(1, -1)]);
+		left.MultiplyX(right).ToArray().Should().Equal([new(7, 9), new(6, 17)]);
+		left.AddX(new Complex(2, -1)).ToArray().Should().Equal([new(3, 1), new(5, -5)]);
+		left.CompareEqualsX(left).ToBoolArray().Should().Equal([true, true]);
+		left.CompareNotEqualsX(right).ToBoolArray().Should().Equal([true, true]);
+		left.CompareEqualsX(new Complex(1, 2)).ToBoolArray().Should().Equal([true, false]);
+		left.FilterX(mask).ToArray().Should().Equal([new(1, 2)]);
+		var partition = left.PartitionX(mask);
+		partition.TrueLanes.ToArray().Should().Equal([new(1, 2)]);
+		partition.FalseLanes.ToArray().Should().Equal([new(3, -4)]);
+	}
+
+	[Fact]
+	public void GpuArithmeticAndComparisonBroadcastAcrossRows()
+	{
+		var matrix = new VectorComplex64(Gpu, [new(1, 2), new(3, 4), new(5, 6), new(7, 8)], columns: 2);
+		var row = new VectorComplex64(Gpu, [new(10, 1), new(20, 2)], columns: 2);
+		var result = matrix.AddX(row).ToArray();
+
+		result.Should().Equal([
+			new Complex(11, 3), new Complex(23, 6),
+			new Complex(15, 7), new Complex(27, 10),
+		]);
+		matrix.CompareEqualsX(new VectorComplex64(Gpu, [
+			new(1, 2), new(3, 4), new(1, 2), new(3, 4),
+		], columns: 2)).ToBoolArray().Should().Equal([true, true, false, false]);
+	}
+
+	[Fact]
+	public void SortingUsesExplicitNaNAndRealTiePolicy()
+	{
+		var vector = new VectorComplex64(Gpu, [
+			new(double.NaN, 1), new(2, 4), new(1, 9), new(1, -2),
+		]);
+
+		vector.Sort(ComplexSortMode.Real).ToArray().Should().Equal([
+			new(1, -2), new(1, 9), new(2, 4), new(double.NaN, 1),
+		]);
+		vector.Argsort(ComplexSortMode.Complex).ToArray().Should().Equal([3, 2, 1, 0]);
+	}
+
+	[Fact]
+	public void EmptyAndExtremeDivisionRemainWellDefined()
+	{
+		var empty = new VectorComplex64(Gpu, []);
+		empty.ToArray().Should().BeEmpty();
+		empty.Sort().ToArray().Should().BeEmpty();
+
+		var left = new VectorComplex64(Gpu, [new(double.MaxValue, double.MaxValue)]);
+		var right = new VectorComplex64(Gpu, [new(double.MaxValue, 0)]);
+		left.DivideX(right).ToArray().Should().Equal([new Complex(1, 1)]);
+	}
+
+	[Fact]
+	public void MaskFillAndInPlaceGpuOperationsPreserveComplexValues()
+	{
+		var vector = new VectorComplex64(Gpu, Values);
+		var mask = new Mask(Gpu, [true, false, true, false]);
+
+		(vector & (mask, new Complex(-9, 3))).ToArray()
+			.Should().Equal([Values[0], new Complex(-9, 3), Values[2], new Complex(-9, 3)]);
+		vector.AddXIP(new Complex(1, -2));
+		vector.ToArray().Should().Equal(Values.Select(value => value + new Complex(1, -2)));
+	}
+
+	[Fact]
+	public void StructuralOperationsPreserveShapeAndOwnershipContract()
+	{
+		var vector = new VectorComplex64(Gpu, Values, columns: 2);
+		vector.Reverse().ToArray().Should().Equal(Values.Reverse());
+		vector.GetSliceAsVector(1, 2).ToArray().Should().Equal(Values[1..3]);
+		vector.Flatten();
+		vector.Append(new Complex(8, 9)).ToArray().Should().Equal([.. Values, new Complex(8, 9)]);
+		vector.Columns.Should().Be(0);
+	}
+
+	[Fact]
+	public void GpuSortHandlesRowsAndArgsortInPlace()
+	{
+		var vector = new VectorComplex64(Gpu, [
+			new(0, 4), new(0, 1), new(0, 3),
+			new(0, 2), new(0, 8), new(0, 7),
+		], columns: 3);
+		var indices = new VectorInt(Gpu, 6, columns: 3);
+
+		vector.SortAscXIP();
+		vector.ToArray().Should().Equal([
+			new(0, 1), new(0, 3), new(0, 4),
+			new(0, 2), new(0, 7), new(0, 8),
+		]);
+		var source = new VectorComplex64(Gpu, [
+			new(0, 4), new(0, 1), new(0, 3),
+			new(0, 2), new(0, 8), new(0, 7),
+		], columns: 3);
+		source.ArgsortXIP(indices, ComplexSortMode.Imaginary);
+		indices.ToArray().Should().Equal([1, 2, 0, 0, 2, 1]);
+	}
+}
