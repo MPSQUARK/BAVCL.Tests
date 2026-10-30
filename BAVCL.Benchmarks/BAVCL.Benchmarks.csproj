@@ -13,12 +13,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\BAVCL\BAVCL.csproj" />
+    <ProjectReference Include="..\..\BAVCL-fft\BAVCL.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Requires BAVCL-graph (CompiledGraph); excluded when benchmarking main BAVCL repo -->
     <Compile Remove="Suites\Graph\GraphComparisonBenchmarks.cs" />
+    <!-- Obsolete A/B suites depend on removed internal reference helpers. -->
+    <Compile Remove="Suites\Mask\MaskCompactionAbCpuBenchmarks.cs" />
+    <Compile Remove="Suites\Mask\MaskCompactionAbGpuBenchmarks.cs" />
+    <Compile Remove="Suites\Mask\MaskCompactionAbGateReport.cs" />
+    <Compile Remove="Suites\Stats\VarStrategyBenchmark.cs" />
   </ItemGroup>
 
 </Project>
