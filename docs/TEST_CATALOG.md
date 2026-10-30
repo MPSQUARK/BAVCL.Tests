@@ -1500,6 +1500,56 @@ _Add untested edge cases here during review._
 - **Given** GPU `Linspace(0, 4, 3)`.
 - **Then** Synced `[0, 2, 4]`.
 
+### `GpuFactoryIssue56Tests`
+
+#### `Factories_PreserveShapeAndHandleEmpty` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** A zero-length GPU fill with three columns.
+- **Then** The result is empty and preserves `Columns == 3`.
+
+#### `Arange_DescendingAndNegativeInterval_MatchHalfOpenContract` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** A descending range requested with both an implicit and explicit negative direction.
+- **Then** Both results are `[5, 3, 1]` under the half-open range contract.
+
+#### `Linspace_OneStepReturnsStartAndIncludesEndpoint` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** One-step and five-step GPU linspaces, including a two-column shape.
+- **Then** One step returns only `start`; the multi-step sequence includes `end` and preserves its columns.
+
+#### `SequenceFactories_RejectInvalidIntervalsAndSteps` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** An `Arange` interval of zero and a `Linspace` step count of zero.
+- **Then** Both calls throw `ArgumentOutOfRangeException`.
+
+#### `UniformRandom_SeededGpuPathIsDeterministicAndHalfOpen` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** Two seeded GPU float uniform-random vectors with the same shape and bounds.
+- **Then** They are identical and every value is in `[-2, 3)`.
+
+#### `UniformRandom_CpuFallbackHonorsSeedAndBounds` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** Two seeded `cache:false` CPU-materialized float uniform-random vectors.
+- **Then** They are identical and every value is in `[2, 4)`.
+
+#### `UniformRandom_ExtremeFiniteBoundsRemainFiniteAndInRange` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** A seeded GPU float uniform-random vector spanning the finite float range.
+- **Then** Every value is finite and in `[-float.MaxValue, float.MaxValue)`.
+
+#### `GpuFactories_LeaveResultDeviceResidentUntilRead` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** A GPU fill result before any host read.
+- **Then** Its residence is GPU-authoritative and its live pin count has returned to zero.
+
 ### `VectorIndexingTests`
 
 #### `Indexer1D_ReturnsCorrectValue` — `VectorIndexingTests`
@@ -2286,6 +2336,32 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Core/VectorInt/VectorIntStructuralTests.cs` · `[Fact]`
 - **Given** 2×2 matrix storage.
 - **Then** `Columns` 0; length 4.
+
+### `GpuFactoryIssue56IntTests`
+
+#### `Factories_PreserveShapeAndIntegerSequenceSemantics` — `GpuFactoryIssue56IntTests`
+
+- **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
+- **Given** A descending integer `Arange` with two columns and a four-step integer `Linspace`.
+- **Then** The range is `[5, 3, 1]` with `Columns == 2`; linspace is `[0, 3, 6, 10]`.
+
+#### `UniformRandom_SeededGpuPathIsDeterministicAndHalfOpen` — `GpuFactoryIssue56IntTests`
+
+- **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
+- **Given** Two seeded GPU integer uniform-random vectors with the same shape and bounds.
+- **Then** They are identical and every value is in `[-4, 7)`.
+
+#### `UniformRandom_CpuFallbackHonorsSeedAndBounds` — `GpuFactoryIssue56IntTests`
+
+- **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
+- **Given** Two seeded `cache:false` CPU-materialized integer uniform-random vectors.
+- **Then** They are identical and every value is in `[2, 9)`.
+
+#### `UniformRandom_FullIntRangeRemainsWithinExclusiveBounds` — `GpuFactoryIssue56IntTests`
+
+- **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
+- **Given** A seeded GPU integer uniform-random vector spanning `int.MinValue` through `int.MaxValue`.
+- **Then** Every value is at least `int.MinValue` and strictly below `int.MaxValue`.
 
 ### `VectorIntTests`
 
@@ -3841,4 +3917,4 @@ _Add untested edge cases here during review._
 
 ---
 
-**Last audited:** 2026-10-19 — 545 catalogued test methods (793 total in assembly; 83 test classes).
+**Last audited:** 2026-10-24 — 557 catalogued test methods (805 total in assembly; 85 test classes).
