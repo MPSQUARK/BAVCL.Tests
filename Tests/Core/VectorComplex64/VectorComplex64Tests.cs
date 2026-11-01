@@ -138,10 +138,34 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 		var empty = new VectorComplex64(Gpu, []);
 		empty.ToArray().Should().BeEmpty();
 		empty.Sort().ToArray().Should().BeEmpty();
+		empty.SortX().ToArray().Should().BeEmpty();
+		empty.AddX(new VectorComplex64(Gpu, [])).ToArray().Should().BeEmpty();
 
 		var left = new VectorComplex64(Gpu, [new(double.MaxValue, double.MaxValue)]);
 		var right = new VectorComplex64(Gpu, [new(double.MaxValue, 0)]);
 		left.DivideX(right).ToArray().Should().Equal([new Complex(1, 1)]);
+	}
+
+	[Fact]
+	public void GpuSortMatchesCpuForNaNAndTieOrdering()
+	{
+		var vector = new VectorComplex64(Gpu, [
+			new(double.NaN, 1), new(2, 4), new(1, 9), new(1, -2),
+		]);
+
+		vector.SortX(ComplexSortMode.Real).ToArray().Should().Equal(
+			vector.Sort(ComplexSortMode.Real).ToArray());
+		vector.ArgsortX(ComplexSortMode.Complex).ToArray().Should().Equal(
+			vector.Argsort(ComplexSortMode.Complex).ToArray());
+	}
+
+	[Fact]
+	public void InvalidComplexSortModeIsRejectedByCpuAndGpu()
+	{
+		var vector = new VectorComplex64(Gpu, [Complex.One]);
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => vector.Sort((ComplexSortMode)99));
+		Assert.Throws<ArgumentOutOfRangeException>(() => vector.SortX((ComplexSortMode)99));
 	}
 
 	[Fact]
