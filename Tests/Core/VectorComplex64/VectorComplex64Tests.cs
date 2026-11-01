@@ -186,6 +186,7 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 	[Fact]
 	public void MaskFillAndInPlaceGpuOperationsPreserveComplexValues()
 	{
+		KernelModuleLoader.Load<Complex>(Gpu, KernelDomain.Mask);
 		var vector = new VectorComplex64(Gpu, Values);
 		var mask = new Mask(Gpu, [true, false, true, false]);
 
