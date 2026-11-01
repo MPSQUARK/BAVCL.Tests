@@ -27,7 +27,6 @@ Behavioral inventory of xUnit tests under [`Tests/`](../Tests/). Entries are **h
 - [Extensions](#extensions)
 - [Geometric](#geometric)
 - [Geometric / Vector3](#geometric--vector3)
-- [Graphs](#graphs)
 - [IO](#io)
 - [Modules / Statistics](#modules--statistics)
 - [Services](#services)
@@ -132,6 +131,22 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Core/GPU/StatisticsDomainLoadTests.cs` · `[Fact]` · `GpuSerial`
 - **Given** statistics GPU kernels **not** loaded on the device.
 - **Then** throws `KernelNotCompiledException` with message matching `*KernelDomain.Statistics*`
+
+### `FourierDomainLoadTests`
+
+#### `FftX_WithoutFourierDomain_ThrowsKernelNotCompiledException` — `FourierDomainLoadTests`
+
+- **Source:** `Tests/Core/GPU/FourierDomainLoadTests.cs` · `[Fact]` · `GpuSerial`
+- **Given** A GPU with only `KernelWorkloads.Default` loaded and a small float `Vector`.
+- **Then** `FftX` throws `KernelNotCompiledException` mentioning `fftRealFloat`.
+
+### `KernelModuleSharedIdsTests`
+
+#### `KernelDomain_AndSharedModule_EncodedIds_DoNotOverlap` — `KernelModuleSharedIdsTests`
+
+- **Source:** `Tests/Core/GPU/KernelModuleSharedIdsTests.cs` · `[Fact]`
+- **Given** The encoded values of `KernelDomain` and `KernelDomainSharedModule`.
+- **Then** Every kernel-domain ID is below the shared-module ID range.
 
 ### `SortingDomainLoadTests`
 
@@ -280,68 +295,6 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Core/Mask/MaskAggregatesTests.cs` · `[Fact]` · `GpuSerial`
 - **Given** All-false mask of length 3.
 - **Then** `FirstTrueIndex()` and `FirstTrueIndexX()` return `-1`.
-
-### `MaskCompactionAbTests`
-
-#### `FilterX_WorksWithMaskDefaultWorkloadOnly` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** `KernelModuleLoader` loads `KernelWorkloads.Default` on a CPU GPU before mask compaction.
-- **Then** Result is close to `[10f, 30f]` (test tolerance).
-
-#### `FilterX_MatchesReference_1D` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `Vector` `[10f, 20f, 30f, 40f]` and `Mask` `[true, false, true, false]`.
-- **Then** `MaskCompaction.FilterX` synced values match reference `FilterX` within test tolerance.
-
-#### `PartitionX_MatchesReference_1D` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `Vector` `[1f, 2f, 3f, 4f]` and `Mask` `[true, false, true, false]`.
-- **Then** `PartitionX` true/false lane vectors each match reference `PartitionX` within test tolerance.
-
-#### `Where_MatchesReference_CpuPath` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `Mask` `[false, true, false, true, true]`.
-- **Then** `mask.Where()` index array equals reference `WhereCpu` on the same mask.
-
-#### `WhereX_MatchesReference_Sparse` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `Mask` `[false, true, false, true, true]`.
-- **Then** `WhereX` index array equals reference `Where` on the same mask.
-
-#### `FilterX_MatchesReference_TailWord` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** Length-33 float vector with values `0..32` and mask true where index is even (spans a 32-bit word boundary).
-- **Then** `FilterX` synced values match reference `FilterX` within test tolerance.
-
-#### `VectorInt_FilterX_MatchesReference` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `VectorInt` `[1, 2, 3, 4]` and `Mask` `[true, false, true, false]`.
-- **Then** `FilterX` synced values equal reference `FilterX`.
-
-#### `PartitionCpu_MatchesLegacyCpu` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `Vector` `[1f, 2f, 3f, 4f]` and `Mask` `[true, false, true, false]`; CPU paths with `syncToGpu: false`.
-- **Then** `MaskCompactionCpu.Partition` true/false lanes match legacy reference `Partition` within test tolerance.
-
-#### `FilterCpu_MatchesLegacyCpu` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `Vector` `[10f, 20f, 30f, 40f]` and `Mask` `[true, false, true, false]`; CPU paths with `syncToGpu: false`.
-- **Then** `MaskCompactionCpu.Filter` synced values match legacy reference `Filter` within test tolerance.
-
-#### `Filter_Operator_MatchesReference` — `MaskCompactionAbTests`
-
-- **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `Vector` `[5f, 6f, 7f, 8f]` and `Mask` `[true, true, false, false]`.
-- **Then** Filter via `vector | mask` matches reference `FilterX` within test tolerance.
 
 ### `MaskOperationsTests`
 
@@ -2894,59 +2847,6 @@ _Add untested edge cases here during review._
 - **Given** Two-row `{1..6}`.
 - **Then** `AccessRow(1)` is approximately `(4, 5, 6)`.
 
-## Graphs
-
-### Coverage gaps (manual)
-
-_Add untested edge cases here during review._
-
-### `GraphSampleParityTests`
-
-#### `InterpolationLerp_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `InterpolationLerpWorkload` initialized on the default GPU with vector length `n`.
-- **Then** `ComputeMaxAbsError()` vs the eager reference is less than `1e-4`.
-- **Cases:**
-  - n=100
-  - n=256
-
-#### `StatsLogTransform_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `StatsLogTransformWorkload` initialized with length `n`.
-- **Then** Max absolute error vs eager reference is less than `1e-4`.
-- **Cases:**
-  - n=100
-  - n=256
-
-#### `GraphicsReinhard_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `GraphicsReinhardWorkload` initialized with length `n`.
-- **Then** Max absolute error vs eager reference is less than `1e-4`.
-- **Cases:**
-  - n=100
-  - n=256
-
-#### `NeuralDenseLayer_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `NeuralDenseLayerWorkload` initialized with parameter `k`.
-- **Then** Max absolute error vs eager reference is less than `1e-4`.
-- **Cases:**
-  - k=16
-  - k=32
-
-#### `SolverJacobiStep_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `SolverJacobiStepWorkload` initialized with parameter `k`.
-- **Then** Max absolute error vs eager reference is less than `1e-4`.
-- **Cases:**
-  - k=16
-  - k=32
-
 ## IO
 
 ### Coverage gaps (manual)
@@ -3933,8 +3833,52 @@ _Add untested edge cases here during review._
 - **Given** Lengths that would overflow the convolution or 2D storage size.
 - **Then** Plan construction throws `ArgumentOutOfRangeException`.
 
----
+### `PublicFourierTests`
+
+#### `Vector_FftRoundTripsAgainstRealReference` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Theory]`
+- **Given** A GPU vector containing a sinusoid plus linear trend at lengths 2, 3, 12, 35, and 11.
+- **Then** CPU FFT followed by inverse FFT recovers the input within `2e-3`.
+
+#### `VectorInt_FftProducesIndependentSplitOutputs` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** A GPU `VectorInt` `[1, 2, 3, 4, 5]`.
+- **Then** The FFT exposes independent real and imaginary vectors, and the real DC component is approximately `15`.
+
+#### `FftX_MatchesCpuAndSupportsTwoDimensions` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** A 2×3 GPU float vector.
+- **Then** `FftX` real and imaginary outputs match the CPU FFT.
+
+#### `FftX_OneDimensionalPrimeLengthsMatchCpu` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Theory]`
+- **Given** GPU float vectors of prime lengths 5 and 11.
+- **Then** `FftX` real and imaginary outputs match the CPU FFT.
+
+#### `VectorInt_FftX_TwoDimensionsMatchesCpu` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** A 2×3 GPU `VectorInt`.
+- **Then** `FftX` real and imaginary outputs match the CPU FFT.
+
+#### `FftResult_RejectsInvalidPartContracts` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** Real and imaginary vectors with mismatched or non-rectangular shapes.
+- **Then** Constructing `FftResult` throws `ArgumentException`.
+
+#### `EmptyInputIsRejected` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** An empty GPU vector.
+- **Then** Calling `Fft` throws `ArgumentOutOfRangeException`.
 
 ---
 
-**Last audited:** 2026-10-19 — 545 catalogued test methods (793 total in assembly; 83 test classes).
+---
+
+**Last audited:** 2026-11-01 — 553 catalogued test methods (838 total in assembly; 84 test classes).
