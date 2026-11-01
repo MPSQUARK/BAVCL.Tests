@@ -43,6 +43,46 @@ public sealed class PublicFourierTests(GpuTestFixture fixture) : IClassFixture<G
 		AssertClose(gpu.Imaginary.RetrieveReadOnlySpan(), cpu.Imaginary.RetrieveReadOnlySpan());
 	}
 
+	[Theory]
+	[InlineData(5)]
+	[InlineData(11)]
+	public void FftX_OneDimensionalPrimeLengthsMatchCpu(int length)
+	{
+		Vector input = new(fixture.Gpu,
+			Enumerable.Range(0, length).Select(index => MathF.Sin(index * 0.23f)).ToArray());
+
+		FftResult cpu = input.Fft();
+		FftResult gpu = input.FftX();
+
+		AssertClose(gpu.Real.RetrieveReadOnlySpan(), cpu.Real.RetrieveReadOnlySpan());
+		AssertClose(gpu.Imaginary.RetrieveReadOnlySpan(), cpu.Imaginary.RetrieveReadOnlySpan());
+	}
+
+	[Fact]
+	public void VectorInt_FftX_TwoDimensionsMatchesCpu()
+	{
+		VectorInt input = new(fixture.Gpu, [1, -2, 3, 4, -5, 6], columns: 3);
+
+		FftResult cpu = input.Fft();
+		FftResult gpu = input.FftX();
+
+		AssertClose(gpu.Real.RetrieveReadOnlySpan(), cpu.Real.RetrieveReadOnlySpan());
+		AssertClose(gpu.Imaginary.RetrieveReadOnlySpan(), cpu.Imaginary.RetrieveReadOnlySpan());
+	}
+
+	[Fact]
+	public void FftResult_RejectsInvalidPartContracts()
+	{
+		Vector real = new(fixture.Gpu, [1f, 2f, 3f]);
+		Vector mismatchedShape = new(fixture.Gpu, [1f, 2f], columns: 1);
+		Vector nonRectangular = new(fixture.Gpu, [1f, 2f, 3f], columns: 2);
+
+		((Action)(() => new FftResult(real, mismatchedShape)))
+			.Should().Throw<ArgumentException>();
+		((Action)(() => new FftResult(real, nonRectangular)))
+			.Should().Throw<ArgumentException>();
+	}
+
 	[Fact]
 	public void EmptyInputIsRejected()
 	{
