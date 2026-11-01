@@ -26,7 +26,6 @@ Behavioral inventory of xUnit tests under [`Tests/`](../Tests/). Entries are **h
 - [Extensions](#extensions)
 - [Geometric](#geometric)
 - [Geometric / Vector3](#geometric--vector3)
-- [Graphs](#graphs)
 - [IO](#io)
 - [Modules / Statistics](#modules--statistics)
 - [Services](#services)
@@ -111,6 +110,14 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Core/GPU/KernelExceptionTests.cs` · `[Fact]`
 - **Given** A call to `Gpu.TestMySqrtIP_Kern` (another unregistered test kernel).
 - **Then** Throws `KernelNotCompiledException` mentioning `TestMySqrtIP_Kern`.
+
+### `KernelModuleSharedIdsTests`
+
+#### `KernelDomain_AndSharedModule_EncodedIds_DoNotOverlap` — `KernelModuleSharedIdsTests`
+
+- **Source:** `Tests/Core/GPU/KernelModuleSharedIdsTests.cs` · `[Fact]`
+- **Given** The integer values assigned to `KernelDomain` and `KernelDomainSharedModule`.
+- **Then** Every shared-module ID is greater than every domain ID, and the minimum shared-module ID is at least the shared-module base.
 
 ### `StatisticsDomainLoadTests`
 
@@ -1508,6 +1515,18 @@ _Add untested edge cases here during review._
 - **Given** A zero-length GPU fill with three columns.
 - **Then** The result is empty and preserves `Columns == 3`.
 
+#### `FillFactories_UseGpuAndCpuFallbackWithCorrectValues` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** GPU-backed zero and one fills plus a `cache:false` CPU fallback.
+- **Then** GPU results have the expected values and residence; the CPU fallback contains eight ones and has CPU residence.
+
+#### `FillFactories_InPlaceResizeAndUpdateShape` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** A three-element GPU vector filled in place with six values and two columns.
+- **Then** It contains six copies of `-2.5`, has `Columns == 2`, and is in sync.
+
 #### `Arange_DescendingAndNegativeInterval_MatchHalfOpenContract` — `GpuFactoryIssue56Tests`
 
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
@@ -1543,6 +1562,12 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
 - **Given** A seeded GPU float uniform-random vector spanning the finite float range.
 - **Then** Every value is finite and in `[-float.MaxValue, float.MaxValue)`.
+
+#### `Factories_RejectInvalidRandomBounds` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** Float uniform-random requests with equal or reversed bounds.
+- **Then** Both calls throw `ArgumentOutOfRangeException`.
 
 #### `GpuFactories_LeaveResultDeviceResidentUntilRead` — `GpuFactoryIssue56Tests`
 
@@ -2343,7 +2368,19 @@ _Add untested edge cases here during review._
 
 - **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
 - **Given** A descending integer `Arange` with two columns and a four-step integer `Linspace`.
-- **Then** The range is `[5, 3, 1]` with `Columns == 2`; linspace is `[0, 3, 6, 10]`.
+- **Then** The range is `[5, 3, 1]` with `Columns == 2`; linspace is `[0, 3, 6, 9]`.
+
+#### `FillFactories_UseGpuAndCpuFallbackWithCorrectValues` — `GpuFactoryIssue56IntTests`
+
+- **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
+- **Given** GPU-backed integer zero and one fills plus a `cache:false` CPU zero fallback.
+- **Then** GPU results have the expected values and residence; the CPU fallback contains four zeros and has CPU residence.
+
+#### `Linspace_CpuFallbackMatchesIntegerStepSemantics` — `GpuFactoryIssue56IntTests`
+
+- **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
+- **Given** A `cache:false` integer `Linspace(0, 10, 4)`.
+- **Then** The CPU result is `[0, 3, 6, 9]`.
 
 #### `UniformRandom_SeededGpuPathIsDeterministicAndHalfOpen` — `GpuFactoryIssue56IntTests`
 
@@ -2362,6 +2399,12 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
 - **Given** A seeded GPU integer uniform-random vector spanning `int.MinValue` through `int.MaxValue`.
 - **Then** Every value is at least `int.MinValue` and strictly below `int.MaxValue`.
+
+#### `UniformRandom_RejectsInvalidBounds` — `GpuFactoryIssue56IntTests`
+
+- **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
+- **Given** Integer uniform-random requests with equal or reversed bounds.
+- **Then** Both calls throw `ArgumentOutOfRangeException`.
 
 ### `VectorIntTests`
 
@@ -2968,59 +3011,6 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Geometric/Vector3/Vector3StructuralTests.cs` · `[Fact]`
 - **Given** Two-row `{1..6}`.
 - **Then** `AccessRow(1)` is approximately `(4, 5, 6)`.
-
-## Graphs
-
-### Coverage gaps (manual)
-
-_Add untested edge cases here during review._
-
-### `GraphSampleParityTests`
-
-#### `InterpolationLerp_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `InterpolationLerpWorkload` initialized on the default GPU with vector length `n`.
-- **Then** `ComputeMaxAbsError()` vs the eager reference is less than `1e-4`.
-- **Cases:**
-  - n=100
-  - n=256
-
-#### `StatsLogTransform_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `StatsLogTransformWorkload` initialized with length `n`.
-- **Then** Max absolute error vs eager reference is less than `1e-4`.
-- **Cases:**
-  - n=100
-  - n=256
-
-#### `GraphicsReinhard_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `GraphicsReinhardWorkload` initialized with length `n`.
-- **Then** Max absolute error vs eager reference is less than `1e-4`.
-- **Cases:**
-  - n=100
-  - n=256
-
-#### `NeuralDenseLayer_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `NeuralDenseLayerWorkload` initialized with parameter `k`.
-- **Then** Max absolute error vs eager reference is less than `1e-4`.
-- **Cases:**
-  - k=16
-  - k=32
-
-#### `SolverJacobiStep_MatchesEager` — `GraphSampleParityTests`
-
-- **Source:** `Tests/Graphs/GraphSampleParityTests.cs` · `[Theory]`
-- **Given** `SolverJacobiStepWorkload` initialized with parameter `k`.
-- **Then** Max absolute error vs eager reference is less than `1e-4`.
-- **Cases:**
-  - k=16
-  - k=32
 
 ## IO
 
@@ -3917,4 +3907,4 @@ _Add untested edge cases here during review._
 
 ---
 
-**Last audited:** 2026-10-24 — 557 catalogued test methods (805 total in assembly; 85 test classes).
+**Last audited:** 2026-11-01 — 559 catalogued test methods (811 total in assembly; 84 test classes).
