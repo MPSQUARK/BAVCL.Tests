@@ -79,6 +79,21 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 	}
 
 	[Fact]
+	public void GpuMagnitudeSortUsesRealThenImaginaryTieOrdering()
+	{
+		var vector = new VectorComplex64(Gpu, [
+			new(3, 4), new(-4, 3), new(4, -3), new(-3, -4),
+		]);
+
+		var expected = vector.Sort(ComplexSortMode.Magnitude).ToArray();
+
+		vector.SortX(ComplexSortMode.Magnitude).ToArray().Should().Equal(expected);
+		expected.Should().Equal([
+			new(-4, 3), new(-3, -4), new(3, 4), new(4, -3),
+		]);
+	}
+
+	[Fact]
 	public void KernelLoadingCompilesPairRepresentation()
 	{
 		KernelModuleLoader.Load<Complex>(Gpu, KernelDomain.Arithmetic, KernelDomain.Mask);
