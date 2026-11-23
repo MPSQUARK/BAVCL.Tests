@@ -5,26 +5,26 @@ namespace BAVCL.Tests.Core.VectorTests;
 public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 {
     [Fact]
-    public void Zeros_CreatesZeroFilledVector()
+    public void ZerosX_CreatesZeroFilledVector()
     {
-        var vector = Zeros(Gpu, 5, 0);
+        var vector = ZerosX(Gpu, 5, 0);
 
         SyncValues(vector).Should().AllBeEquivalentTo(0f);
         vector.Length.Should().Be(5);
     }
 
     [Fact]
-    public void Ones_CreatesOneFilledVector()
+    public void OnesX_CreatesOneFilledVector()
     {
-        var vector = Ones(Gpu, 4);
+        var vector = OnesX(Gpu, 4);
 
         SyncValues(vector).Should().AllBeEquivalentTo(1f);
     }
 
     [Fact]
-    public void Fill_CreatesConstantVector()
+    public void FillX_CreatesConstantVector()
     {
-        var vector = Fill(Gpu, 3.5f, 3, 0);
+        var vector = FillX(Gpu, 3.5f, 3, 0);
 
         SyncValues(vector).Should().AllBeEquivalentTo(3.5f);
     }
@@ -48,11 +48,27 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     }
 
     [Fact]
-    public void Arange_OnGpu_CreatesVector()
+    public void ArangeX_CreatesVector()
     {
-        var vector = Arange(Gpu, 2f, 8f, 2f);
+        var vector = ArangeX(Gpu, 2f, 8f, 2f);
 
         SyncValues(vector).ShouldBeCloseTo([2f, 4f, 6f]);
+    }
+
+    [Fact]
+    public void ArangeX_UsesHalfOpenNonDivisibleRange()
+    {
+        var vector = ArangeX(Gpu, 0f, 10f, 3f);
+
+        SyncValues(vector).ShouldBeCloseTo([0f, 3f, 6f, 9f]);
+    }
+
+    [Fact]
+    public void ArangeX_AdjustsPositiveStepForDescendingRange()
+    {
+        var vector = ArangeX(Gpu, 8f, 2f, 2f);
+
+        SyncValues(vector).ShouldBeCloseTo([8f, 6f, 4f]);
     }
 
     [Fact]
@@ -66,10 +82,18 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     }
 
     [Fact]
-    public void Linspace_OnGpu_CreatesVector()
+    public void LinspaceX_CreatesVector()
     {
-        var vector = Linspace(Gpu, 0f, 4f, 3);
+        var vector = LinspaceX(Gpu, 0f, 4f, 3);
 
         SyncValues(vector).ShouldBeCloseTo([0f, 2f, 4f]);
+    }
+
+    [Fact]
+    public void LinspaceX_IncludesBothEndpoints()
+    {
+        var vector = LinspaceX(Gpu, -1f, 1f, 5);
+
+        SyncValues(vector).ShouldBeCloseTo([-1f, -0.5f, 0f, 0.5f, 1f]);
     }
 }
