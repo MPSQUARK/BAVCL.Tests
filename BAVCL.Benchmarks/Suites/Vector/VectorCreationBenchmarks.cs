@@ -17,5 +17,5 @@ public class VectorCreationBenchmarks
 
 	[Benchmark] public Vector CreateCached() => new(_gpu, _data, cache: true);
 	[Benchmark] public Vector CreateNonCached() => new(_gpu, _data, cache: false);
-	[Benchmark] public Vector Zeros() => Vector.Zeros(_gpu, N);
+	[Benchmark] public Vector Zeros() => Vector.ZerosX(_gpu, N);
 }

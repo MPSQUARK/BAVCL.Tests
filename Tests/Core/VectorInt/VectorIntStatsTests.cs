@@ -16,11 +16,4 @@ public class VectorIntStatsTests(GpuTestFixture fixture) : GpuTestBase(fixture)
         vector.SampleStd().ShouldBeCloseTo(MathF.Sqrt(32f / 7f), 1e-3f);
     }
 
-    [Fact]
-    public void Linspace_OnGpu_CreatesVector()
-    {
-        var vector = VectorInt.Linspace(Gpu, 0, 10, 5);
-
-        SyncValues(vector).Should().Equal([0, 2, 4, 6, 8]);
-    }
 }

@@ -12,3 +12,4 @@ global using BAVCL.Modules.Structural;
 global using BAVCL.Modules.Sorting;
 global using BAVCL.Types;
 global using static BAVCL.Modules.Structural.VectorStructural;
+global using static BAVCL.Modules.Generators.GeneratorsModuleExtensions;

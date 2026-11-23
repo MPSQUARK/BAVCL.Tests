@@ -25,20 +25,20 @@ public class VectorFactoryBenchmarks
 	static float[] Data(int length, int offset = 0) =>
 		Enumerable.Range(offset, length).Select(i => (float)i).ToArray();
 
-	[Benchmark] public Vector Arange() => Vector.Arange(_gpu, 0f, N, 1f);
-	[Benchmark] public Vector Linspace() => Vector.Linspace(_gpu, 0f, 1f, N);
-	[Benchmark] public Vector Zeros() => Vector.Zeros(_gpu, N);
-	[Benchmark] public Vector Fill() => Vector.Fill(_gpu, 3.14f, N);
-	[Benchmark] public Vector Ones() => Vector.Ones(_gpu, N);
-	[Benchmark] public Vector UniformRandomSeeded() => Vector.UniformRandom(_gpu, N, 0f, 1f, seed: 42);
-	[Benchmark] public Vector UniformRandomNonDeterministic() => Vector.UniformRandom(_gpu, N, 0f, 1f);
+	[Benchmark] public Vector Arange() => Vector.ArangeX(_gpu, 0f, N, 1f);
+	[Benchmark] public Vector Linspace() => Vector.LinspaceX(_gpu, 0f, 1f, N);
+	[Benchmark] public Vector Zeros() => Vector.ZerosX(_gpu, N);
+	[Benchmark] public Vector Fill() => Vector.FillX(_gpu, 3.14f, N);
+	[Benchmark] public Vector Ones() => Vector.OnesX(_gpu, N);
+	[Benchmark] public Vector UniformSeeded() => Vector.RandomUniformX(_gpu, N, 0f, 1f, seed: 42);
+	[Benchmark] public Vector UniformNonDeterministic() => Vector.RandomUniformX(_gpu, N, 0f, 1f);
 
 	[Benchmark]
 	public Vector HostArangeUpload() =>
 		new Vector(_gpu, Data(N), cache: true);
 
 	[Benchmark]
-	public Vector HostUniformRandomUpload()
+	public Vector HostUniformUpload()
 	{
 		float[] values = new float[N];
 		for (int i = 0; i < values.Length; i++)

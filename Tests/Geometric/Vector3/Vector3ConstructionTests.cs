@@ -23,20 +23,22 @@ public class Vector3ConstructionTests(GpuTestFixture fixture) : GpuTestBase(fixt
     }
 
     [Fact]
-    public void Zeros_CreatesZeroFilledVector3()
+    public void ZerosX_CreatesZeroFilledVector3()
     {
-        var vec3 = Zeros(Gpu, 6);
+        var vec3 = ZerosX(Gpu, 6);
 
         vec3.Length.Should().Be(6);
+        vec3.Residence.Should().Be(Residence.Gpu);
         vec3.SyncCPU();
         vec3.Value.Should().AllBeEquivalentTo(0f);
     }
 
     [Fact]
-    public void Fill_CreatesConstantVector3()
+    public void FillX_CreatesConstantVector3()
     {
-        var vec3 = Fill(Gpu, 2.5f, 6);
+        var vec3 = FillX(Gpu, 2.5f, 6);
 
+        vec3.Residence.Should().Be(Residence.Gpu);
         vec3.SyncCPU();
         vec3.Value.Should().AllBeEquivalentTo(2.5f);
     }

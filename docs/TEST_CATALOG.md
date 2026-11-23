@@ -167,6 +167,30 @@ _Add untested edge cases here during review._
 
 ### `GeneratorsTests`
 
+#### `Zeros_OnCpu_ReturnsZeroFilledArray` — `GeneratorsTests`
+
+- **Source:** `Tests/Core/Generators/GeneratorsTests.cs` · `[Fact]`
+- **Given** A CPU `Zeros<float>(4)` request.
+- **Then** The array contains four zeroes.
+
+#### `Ones_OnCpu_ReturnsOneFilledArray` — `GeneratorsTests`
+
+- **Source:** `Tests/Core/Generators/GeneratorsTests.cs` · `[Fact]`
+- **Given** A CPU `Ones<int>(3)` request.
+- **Then** The array contains three ones.
+
+#### `Fill_OnCpu_ReturnsConstantArray` — `GeneratorsTests`
+
+- **Source:** `Tests/Core/Generators/GeneratorsTests.cs` · `[Fact]`
+- **Given** A CPU `Fill(2.5f, 3)` request.
+- **Then** The array contains three values of `2.5f`.
+
+#### `Uniform_OnCpu_IsSeededAndHalfOpen` — `GeneratorsTests`
+
+- **Source:** `Tests/Core/Generators/GeneratorsTests.cs` · `[Fact]`
+- **Given** Two seeded CPU float uniform-random requests with bounds `[2, 4)`.
+- **Then** They match exactly and remain within the half-open bounds.
+
 #### `Arange_Int_ReturnsExpectedSequence` — `GeneratorsTests`
 
 - **Source:** `Tests/Core/Generators/GeneratorsTests.cs` · `[Fact]`
@@ -1459,22 +1483,22 @@ _Add untested edge cases here during review._
 
 ### `VectorFactoriesTests`
 
-#### `Zeros_CreatesZeroFilledVector` — `VectorFactoriesTests`
+#### `ZerosX_CreatesZeroFilledVector` — `VectorFactoriesTests`
 
 - **Source:** `Tests/Core/Vector/VectorFactoriesTests.cs` · `[Fact]`
 - **Given** Five-element zero factory vector.
 - **Then** All elements 0; length 5.
 
-#### `Ones_CreatesOneFilledVector` — `VectorFactoriesTests`
+#### `OnesX_CreatesOneFilledVector` — `VectorFactoriesTests`
 
 - **Source:** `Tests/Core/Vector/VectorFactoriesTests.cs` · `[Fact]`
 - **Given** Length-4 ones vector.
 - **Then** All elements 1.
 
-#### `Fill_CreatesConstantVector` — `VectorFactoriesTests`
+#### `FillX_CreatesConstantVector` — `VectorFactoriesTests`
 
 - **Source:** `Tests/Core/Vector/VectorFactoriesTests.cs` · `[Fact]`
-- **Given** `Fill(3.5f, 3)` on GPU.
+- **Given** `FillX(3.5f, 3)` on GPU.
 - **Then** Three elements all 3.5.
 
 #### `Arange_StaticArray_ReturnsExpectedSequence` — `VectorFactoriesTests`
@@ -1489,10 +1513,10 @@ _Add untested edge cases here during review._
 - **Given** CPU `Arange(0, -4, 1)`.
 - **Then** Four values `[0,-1,-2,-3]`.
 
-#### `Arange_OnGpu_CreatesVector` — `VectorFactoriesTests`
+#### `ArangeX_CreatesVector` — `VectorFactoriesTests`
 
 - **Source:** `Tests/Core/Vector/VectorFactoriesTests.cs` · `[Fact]`
-- **Given** GPU `Arange(2, 8, 2)`.
+- **Given** GPU `ArangeX(2, 8, 2)`.
 - **Then** Synced `[2, 4, 6]`.
 
 #### `Linspace_StaticArray_ReturnsEvenlySpacedValues` — `VectorFactoriesTests`
@@ -1501,25 +1525,25 @@ _Add untested edge cases here during review._
 - **Given** CPU `Linspace(0, 10, 5)`.
 - **Then** Five points from 0 to 10 inclusive.
 
-#### `Linspace_OnGpu_CreatesVector` — `VectorFactoriesTests`
+#### `LinspaceX_IncludesBothEndpoints` — `VectorFactoriesTests`
 
 - **Source:** `Tests/Core/Vector/VectorFactoriesTests.cs` · `[Fact]`
-- **Given** GPU `Linspace(0, 4, 3)`.
-- **Then** Synced `[0, 2, 4]`.
+- **Given** GPU `LinspaceX(-1, 1, 5)`.
+- **Then** The sequence includes both endpoints.
 
 ### `GpuFactoryIssue56Tests`
 
 #### `Factories_PreserveShapeAndHandleEmpty` — `GpuFactoryIssue56Tests`
 
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
-- **Given** A zero-length GPU fill with three columns.
+- **Given** A zero-length GPU `FillX` with three columns.
 - **Then** The result is empty and preserves `Columns == 3`.
 
-#### `FillFactories_UseGpuAndCpuFallbackWithCorrectValues` — `GpuFactoryIssue56Tests`
+#### `FillFactories_UseGpuWithCorrectValues` — `GpuFactoryIssue56Tests`
 
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
-- **Given** GPU-backed zero and one fills plus a `cache:false` CPU fallback.
-- **Then** GPU results have the expected values and residence; the CPU fallback contains eight ones and has CPU residence.
+- **Given** GPU-backed `ZerosX` and `OnesX`.
+- **Then** GPU results have the expected values and residence.
 
 #### `FillFactories_InPlaceResizeAndUpdateShape` — `GpuFactoryIssue56Tests`
 
@@ -1530,37 +1554,43 @@ _Add untested edge cases here during review._
 #### `Arange_DescendingAndNegativeInterval_MatchHalfOpenContract` — `GpuFactoryIssue56Tests`
 
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
-- **Given** A descending range requested with both an implicit and explicit negative direction.
+- **Given** an `ArangeX` descending range requested with both an implicit and explicit negative direction.
 - **Then** Both results are `[5, 3, 1]` under the half-open range contract.
 
 #### `Linspace_OneStepReturnsStartAndIncludesEndpoint` — `GpuFactoryIssue56Tests`
 
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
-- **Given** One-step and five-step GPU linspaces, including a two-column shape.
+- **Given** one-step and five-step `LinspaceX` sequences, including a two-column shape.
 - **Then** One step returns only `start`; the multi-step sequence includes `end` and preserves its columns.
 
-#### `SequenceFactories_RejectInvalidIntervalsAndSteps` — `GpuFactoryIssue56Tests`
+#### `SequenceFactories_ReturnEmptyForZeroSteps` — `GpuFactoryIssue56Tests`
 
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
-- **Given** An `Arange` interval of zero and a `Linspace` step count of zero.
-- **Then** Both calls throw `ArgumentOutOfRangeException`.
+- **Given** an `ArangeX` interval of zero and a zero-step `LinspaceX`.
+- **Then** `ArangeX` throws `ArgumentOutOfRangeException`; `LinspaceX` returns an empty vector.
 
-#### `UniformRandom_SeededGpuPathIsDeterministicAndHalfOpen` — `GpuFactoryIssue56Tests`
+#### `SequenceFactories_RejectNegativeSteps` — `GpuFactoryIssue56Tests`
 
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
-- **Given** Two seeded GPU float uniform-random vectors with the same shape and bounds.
+- **Given** a GPU `LinspaceX` with a negative step count.
+- **Then** The call throws `ArgumentOutOfRangeException`.
+
+#### `Uniform_SeededGpuPathIsDeterministicAndHalfOpen` — `GpuFactoryIssue56Tests`
+
+- **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
+- **Given** Two seeded GPU float `UniformX` vectors with the same shape and bounds.
 - **Then** They are identical and every value is in `[-2, 3)`.
 
-#### `UniformRandom_CpuFallbackHonorsSeedAndBounds` — `GpuFactoryIssue56Tests`
+#### `Uniform_SeededGpuPathHonorsSeedAndBounds` — `GpuFactoryIssue56Tests`
 
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
-- **Given** Two seeded `cache:false` CPU-materialized float uniform-random vectors.
+- **Given** Two seeded GPU float `UniformX` vectors with the same bounds.
 - **Then** They are identical and every value is in `[2, 4)`.
 
-#### `UniformRandom_ExtremeFiniteBoundsRemainFiniteAndInRange` — `GpuFactoryIssue56Tests`
+#### `Uniform_ExtremeFiniteBoundsRemainFiniteAndInRange` — `GpuFactoryIssue56Tests`
 
 - **Source:** `Tests/Core/Vector/GpuFactoryIssue56Tests.cs` · `[Fact]`
-- **Given** A seeded GPU float uniform-random vector spanning the finite float range.
+- **Given** a seeded GPU float `UniformX` spanning the finite float range.
 - **Then** Every value is finite and in `[-float.MaxValue, float.MaxValue)`.
 
 #### `Factories_RejectInvalidRandomBounds` — `GpuFactoryIssue56Tests`
@@ -2318,12 +2348,6 @@ _Add untested edge cases here during review._
 - **Given** `[2,4,4,4,5,5,7,9]`.
 - **Then** Same mean/var/std expectations as float stats test within `1e-3`.
 
-#### `Linspace_OnGpu_CreatesVector` — `VectorIntStatsTests`
-
-- **Source:** `Tests/Core/VectorInt/VectorIntStatsTests.cs` · `[Fact]`
-- **Given** `Linspace(0,10,5)` on GPU.
-- **Then** `[0,2,4,6,8]`.
-
 ### `VectorIntStructuralTests`
 
 #### `Transpose_SwapsRowsAndColumns` — `VectorIntStructuralTests`
@@ -2364,43 +2388,31 @@ _Add untested edge cases here during review._
 
 ### `GpuFactoryIssue56IntTests`
 
-#### `Factories_PreserveShapeAndIntegerSequenceSemantics` — `GpuFactoryIssue56IntTests`
+#### `FillFactories_UseGpuWithCorrectValues` — `GpuFactoryIssue56IntTests`
 
 - **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
-- **Given** A descending integer `Arange` with two columns and a four-step integer `Linspace`.
-- **Then** The range is `[5, 3, 1]` with `Columns == 2`; linspace is `[0, 3, 6, 9]`.
+- **Given** GPU-backed integer `ZerosX` and `OnesX`.
+- **Then** GPU results have the expected values and residence.
 
-#### `FillFactories_UseGpuAndCpuFallbackWithCorrectValues` — `GpuFactoryIssue56IntTests`
-
-- **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
-- **Given** GPU-backed integer zero and one fills plus a `cache:false` CPU zero fallback.
-- **Then** GPU results have the expected values and residence; the CPU fallback contains four zeros and has CPU residence.
-
-#### `Linspace_CpuFallbackMatchesIntegerStepSemantics` — `GpuFactoryIssue56IntTests`
+#### `Uniform_SeededGpuPathIsDeterministicAndHalfOpen` — `GpuFactoryIssue56IntTests`
 
 - **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
-- **Given** A `cache:false` integer `Linspace(0, 10, 4)`.
-- **Then** The CPU result is `[0, 3, 6, 9]`.
-
-#### `UniformRandom_SeededGpuPathIsDeterministicAndHalfOpen` — `GpuFactoryIssue56IntTests`
-
-- **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
-- **Given** Two seeded GPU integer uniform-random vectors with the same shape and bounds.
+- **Given** Two seeded GPU integer `UniformX` vectors with the same shape and bounds.
 - **Then** They are identical and every value is in `[-4, 7)`.
 
-#### `UniformRandom_CpuFallbackHonorsSeedAndBounds` — `GpuFactoryIssue56IntTests`
+#### `Uniform_SeededGpuPathHonorsSeedAndBounds` — `GpuFactoryIssue56IntTests`
 
 - **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
-- **Given** Two seeded `cache:false` CPU-materialized integer uniform-random vectors.
+- **Given** Two seeded GPU integer `UniformX` vectors with the same bounds.
 - **Then** They are identical and every value is in `[2, 9)`.
 
-#### `UniformRandom_FullIntRangeRemainsWithinExclusiveBounds` — `GpuFactoryIssue56IntTests`
+#### `Uniform_FullIntRangeRemainsWithinExclusiveBounds` — `GpuFactoryIssue56IntTests`
 
 - **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
-- **Given** A seeded GPU integer uniform-random vector spanning `int.MinValue` through `int.MaxValue`.
+- **Given** a seeded GPU integer `UniformX` spanning `int.MinValue` through `int.MaxValue`.
 - **Then** Every value is at least `int.MinValue` and strictly below `int.MaxValue`.
 
-#### `UniformRandom_RejectsInvalidBounds` — `GpuFactoryIssue56IntTests`
+#### `Uniform_RejectsInvalidBounds` — `GpuFactoryIssue56IntTests`
 
 - **Source:** `Tests/Core/VectorInt/GpuFactoryIssue56IntTests.cs` · `[Fact]`
 - **Given** Integer uniform-random requests with equal or reversed bounds.
@@ -2822,16 +2834,16 @@ _Add untested edge cases here during review._
 - **Given** Two floats `{1, 2}` (not a multiple of three).
 - **Then** Throws `Exception` with a message containing `multiple of 3`.
 
-#### `Zeros_CreatesZeroFilledVector3` — `Vector3ConstructionTests`
+#### `ZerosX_CreatesZeroFilledVector3` — `Vector3ConstructionTests`
 
 - **Source:** `Tests/Geometric/Vector3/Vector3ConstructionTests.cs` · `[Fact]`
-- **Given** `Zeros` with length `6` on the test GPU.
+- **Given** `ZerosX` with length `6` on the test GPU.
 - **Then** `Length` is `6` and every stored component is `0f`.
 
-#### `Fill_CreatesConstantVector3` — `Vector3ConstructionTests`
+#### `FillX_CreatesConstantVector3` — `Vector3ConstructionTests`
 
 - **Source:** `Tests/Geometric/Vector3/Vector3ConstructionTests.cs` · `[Fact]`
-- **Given** `Fill` with value `2.5f` and length `6`.
+- **Given** `FillX` with value `2.5f` and length `6`.
 - **Then** Every component is `2.5f`.
 
 ### `Vector3ConversionTests`

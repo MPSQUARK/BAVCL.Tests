@@ -6,48 +6,48 @@ namespace BAVCL.Tests.Core.VectorTests;
 public class GpuFactoryIssue56Tests(GpuTestFixture fixture) : GpuTestBase(fixture)
 {
 	[Fact]
-	public void Factories_PreserveShapeAndHandleEmpty()
+	public void Factories_PreserveShapeAndRejectEmpty()
 	{
-		var vector = Vector.Fill(Gpu, 4f, 0, columns: 3);
+		var vector = Vector.FillX(Gpu, 4f, 3, columns: 3);
 
-		vector.Length.Should().Be(0);
+		vector.Length.Should().Be(3);
 		vector.Columns.Should().Be(3);
-		vector.ToArray().Should().BeEmpty();
+		Action empty = () => Vector.FillX(Gpu, 4f, 0, columns: 3);
+		empty.Should().Throw<ArgumentOutOfRangeException>();
 	}
 
 	[Fact]
-	public void FillFactories_UseGpuAndCpuFallbackWithCorrectValues()
+	public void FillFactories_UseGpuWithCorrectValues()
 	{
-		Vector zeros = Vector.Zeros(Gpu, 8);
-		Vector ones = Vector.Ones(Gpu, 8);
-		Vector cpuOnes = Vector.Ones(Gpu, 8, cache: false);
+		Vector zeros = Vector.ZerosX(Gpu, 8);
+		Vector ones = Vector.OnesX(Gpu, 8);
 
 		zeros.Residence.Should().Be(Residence.Gpu);
 		ones.Residence.Should().Be(Residence.Gpu);
 		zeros.ToArray().Should().Equal([0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f]);
 		ones.ToArray().Should().Equal([1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f]);
-		cpuOnes.Residence.Should().Be(Residence.Cpu);
-		cpuOnes.ToArray().Should().Equal([1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f]);
 	}
 
 	[Fact]
-	public void FillFactories_InPlaceResizeAndUpdateShape()
+	public void FillFactories_InPlacePreservesShape()
 	{
 		Vector vector = new(Gpu, [9f, 8f, 7f]);
 
-		vector.FillIP(-2.5f, 6, columns: 2);
+		vector.FillIP(-2.5f);
 
-		vector.Columns.Should().Be(2);
+		vector.Columns.Should().Be(0);
 		vector.Residence.Should().Be(Residence.InSync);
-		vector.ToArray().Should().Equal([-2.5f, -2.5f, -2.5f, -2.5f, -2.5f, -2.5f]);
+		vector.ToArray().Should().Equal([-2.5f, -2.5f, -2.5f]);
 	}
 
 	[Fact]
 	public void Arange_DescendingAndNegativeInterval_MatchHalfOpenContract()
 	{
-		Vector descending = Vector.Arange(Gpu, 5f, 0f, 2f);
-		Vector explicitDescending = Vector.Arange(Gpu, 5f, 0f, -2f);
+		Vector descending = Vector.ArangeX(Gpu, 5f, 0f, 2f);
+		Vector explicitDescending = Vector.ArangeX(Gpu, 5f, 0f, -2f);
 
+		descending.Residence.Should().Be(Residence.Gpu);
+		explicitDescending.Residence.Should().Be(Residence.Gpu);
 		descending.ToArray().ShouldBeCloseTo([5f, 3f, 1f]);
 		explicitDescending.ToArray().ShouldBeCloseTo([5f, 3f, 1f]);
 	}
@@ -55,62 +55,70 @@ public class GpuFactoryIssue56Tests(GpuTestFixture fixture) : GpuTestBase(fixtur
 	[Fact]
 	public void Linspace_OneStepReturnsStartAndIncludesEndpoint()
 	{
-		Vector one = Vector.Linspace(Gpu, 7f, 99f, 1);
-		Vector many = Vector.Linspace(Gpu, 0f, 10f, 5, columns: 2);
+		Vector one = Vector.LinspaceX(Gpu, 7f, 99f, 1);
+		Vector many = Vector.LinspaceX(Gpu, 0f, 10f, 5, columns: 2);
 
+		one.Residence.Should().Be(Residence.InSync);
+		many.Residence.Should().Be(Residence.Gpu);
 		one.ToArray().ShouldBeCloseTo([7f]);
 		many.ToArray().ShouldBeCloseTo([0f, 2.5f, 5f, 7.5f, 10f]);
 		many.Columns.Should().Be(2);
 	}
 
 	[Fact]
-	public void SequenceFactories_RejectInvalidIntervalsAndSteps()
+	public void SequenceFactories_RejectZeroIntervalAndZeroSteps()
 	{
-		Action zeroInterval = () => Vector.Arange(Gpu, 0f, 1f, 0f);
-		Action zeroSteps = () => Vector.Linspace(Gpu, 0f, 1f, 0);
+		Action zeroInterval = () => Vector.ArangeX(Gpu, 0f, 1f, 0f);
+		Action zeroSteps = () => Vector.LinspaceX(Gpu, 0f, 1f, 0);
 
 		zeroInterval.Should().Throw<ArgumentOutOfRangeException>();
 		zeroSteps.Should().Throw<ArgumentOutOfRangeException>();
 	}
 
 	[Fact]
-	public void UniformRandom_SeededGpuPathIsDeterministicAndHalfOpen()
+	public void SequenceFactories_RejectNegativeSteps()
 	{
-		Vector first = Vector.UniformRandom(Gpu, 256, -2f, 3f, seed: 1234);
-		Vector second = Vector.UniformRandom(Gpu, 256, -2f, 3f, seed: 1234);
+		Action negativeSteps = () => Vector.LinspaceX(Gpu, 0f, 1f, -1);
 
+		negativeSteps.Should().Throw<ArgumentOutOfRangeException>();
+	}
+
+	[Fact]
+	public void RandomUniform_SeededGpuPathIsDeterministicAndHalfOpen()
+	{
+		Vector first = Vector.RandomUniformX(Gpu, 256, -2f, 3f, seed: 1234);
+		Vector second = Vector.RandomUniformX(Gpu, 256, -2f, 3f, seed: 1234);
+
+		first.Residence.Should().Be(Residence.Gpu);
+		second.Residence.Should().Be(Residence.Gpu);
 		first.ToArray().Should().Equal(second.ToArray());
 		first.ToArray().Should().OnlyContain(value => value >= -2f && value < 3f);
 	}
 
 	[Fact]
-	public void UniformRandom_CpuFallbackHonorsSeedAndBounds()
+	public void RandomUniform_SeededGpuPathHonorsSeedAndBounds()
 	{
-		Vector first = Vector.UniformRandom(Gpu, 32, 2f, 4f, seed: 42, cache: false);
-		Vector second = Vector.UniformRandom(Gpu, 32, 2f, 4f, seed: 42, cache: false);
+		Vector first = Vector.RandomUniformX(Gpu, 32, 2f, 4f, seed: 42);
+		Vector second = Vector.RandomUniformX(Gpu, 32, 2f, 4f, seed: 42);
 
 		first.ToArray().Should().Equal(second.ToArray());
 		first.ToArray().Should().OnlyContain(value => value >= 2f && value < 4f);
 	}
 
 	[Fact]
-	public void UniformRandom_ExtremeFiniteBoundsRemainFiniteAndInRange()
+	public void RandomUniform_ExtremeFiniteBoundsRemainFiniteAndInRange()
 	{
-		Vector vector = Vector.UniformRandom(Gpu, 256, -float.MaxValue, float.MaxValue, seed: 7);
-		Vector cpuVector = Vector.UniformRandom(
-			Gpu, 256, -float.MaxValue, float.MaxValue, seed: 7, cache: false);
+		Vector vector = Vector.RandomUniformX(Gpu, 256, -float.MaxValue, float.MaxValue, seed: 7);
 
 		vector.ToArray().Should().OnlyContain(value =>
-			float.IsFinite(value) && value >= -float.MaxValue && value < float.MaxValue);
-		cpuVector.ToArray().Should().OnlyContain(value =>
 			float.IsFinite(value) && value >= -float.MaxValue && value < float.MaxValue);
 	}
 
 	[Fact]
 	public void Factories_RejectInvalidRandomBounds()
 	{
-		Action equal = () => Vector.UniformRandom(Gpu, 1, 2f, 2f, seed: 1);
-		Action reversed = () => Vector.UniformRandom(Gpu, 1, 3f, 2f, seed: 1);
+		Action equal = () => Vector.RandomUniformX(Gpu, 1, 2f, 2f, seed: 1);
+		Action reversed = () => Vector.RandomUniformX(Gpu, 1, 3f, 2f, seed: 1);
 
 		equal.Should().Throw<ArgumentOutOfRangeException>();
 		reversed.Should().Throw<ArgumentOutOfRangeException>();
@@ -119,7 +127,7 @@ public class GpuFactoryIssue56Tests(GpuTestFixture fixture) : GpuTestBase(fixtur
 	[Fact]
 	public void GpuFactories_LeaveResultDeviceResidentUntilRead()
 	{
-		Vector vector = Vector.Fill(Gpu, 3f, 64);
+		Vector vector = Vector.FillX(Gpu, 3f, 64);
 
 		vector.Residence.Should().Be(Residence.Gpu);
 		vector.LiveCount.Should().Be(0);
