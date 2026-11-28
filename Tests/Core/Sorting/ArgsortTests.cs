@@ -37,7 +37,7 @@ public class ArgsortTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Argsort_Empty_ReturnsEmpty()
     {
-        var vector = CreateVectorInt([], cache: false);
+        var vector = CreateVectorInt([], upload: Upload.Defer);
 
         VectorInt indices = vector.ArgsortAsc();
 
@@ -101,7 +101,7 @@ public class ArgsortTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     {
         int[] data = RandomIntData(128);
         var vector = CreateVectorInt(data);
-        var indices = new VectorInt(vector.Gpu, vector.Length, vector.Columns);
+        var indices = new VectorInt(vector.Length, vector.Columns, gpu: vector.Gpu);
         int[] before = SyncValues(vector);
 
         vector.ArgsortAscIP(indices);
@@ -115,7 +115,7 @@ public class ArgsortTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     {
         int[] data = RandomIntData(128);
         var vector = CreateVectorInt(data);
-        var indices = new VectorInt(vector.Gpu, vector.Length - 1, 0);
+        var indices = new VectorInt(vector.Length - 1, 0, gpu: vector.Gpu);
 
         Action act = () => vector.ArgsortAscIP(indices);
 
@@ -127,7 +127,7 @@ public class ArgsortTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     {
         int[] data = RandomIntData(256);
         var vector = CreateVectorInt(data);
-        var indices = new VectorInt(vector.Gpu, vector.Length, vector.Columns);
+        var indices = new VectorInt(vector.Length, vector.Columns, gpu: vector.Gpu);
         int[] before = SyncValues(vector);
 
         vector.ArgsortAscXIP(indices);

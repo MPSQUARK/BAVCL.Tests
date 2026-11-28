@@ -358,13 +358,13 @@ _Add untested edge cases here during review._
 #### `PartitionCpu_MatchesLegacyCpu` — `MaskCompactionAbTests`
 
 - **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `Vector` `[1f, 2f, 3f, 4f]` and `Mask` `[true, false, true, false]`; CPU paths with `syncToGpu: false`.
+- **Given** GPU `Vector` `[1f, 2f, 3f, 4f]` and `Mask` `[true, false, true, false]`; CPU paths with `upload: Upload.Defer`.
 - **Then** `MaskCompactionCpu.Partition` true/false lanes match legacy reference `Partition` within test tolerance.
 
 #### `FilterCpu_MatchesLegacyCpu` — `MaskCompactionAbTests`
 
 - **Source:** `Tests/Core/Mask/MaskCompactionAbTests.cs` · `[Fact]` · `GpuSerial` · Category=AB
-- **Given** GPU `Vector` `[10f, 20f, 30f, 40f]` and `Mask` `[true, false, true, false]`; CPU paths with `syncToGpu: false`.
+- **Given** GPU `Vector` `[10f, 20f, 30f, 40f]` and `Mask` `[true, false, true, false]`; CPU paths with `upload: Upload.Defer`.
 - **Then** `MaskCompactionCpu.Filter` synced values match legacy reference `Filter` within test tolerance.
 
 #### `Filter_Operator_MatchesReference` — `MaskCompactionAbTests`
@@ -632,7 +632,7 @@ _Add untested edge cases here during review._
 #### `Possess_VectorIntSoul_AllowsCpuWrite` — `VesselPossessionTests`
 
 - **Source:** `Tests/Core/Memory/VesselPossessionTests.cs` · `[Fact]`
-- **Given** Entity possessed into `Vessel<VectorInt>`, values written under `CpuScopeAndSync`.
+- **Given** Entity possessed into `Vessel<VectorInt>`, values written under `CpuScope(Upload.Now)`.
 - **Then** `ToArray()` after possession is `[7, 8, 9, 10]`.
 
 #### `Possess_ThenSecondPossessAfterBanish_Succeeds` — `VesselPossessionTests`
@@ -757,7 +757,7 @@ _Add untested edge cases here during review._
 #### `Argsort_Empty_ReturnsEmpty` — `ArgsortTests`
 
 - **Source:** `Tests/Core/Sorting/ArgsortTests.cs` · `[Fact]` · `GpuSerial`
-- **Given** Empty GPU `VectorInt` (`cache: false`).
+- **Given** Empty GPU `VectorInt` (`upload: Upload.Defer`).
 - **Then** `ArgsortAsc` returns indices with `Length == 0`.
 
 #### `Argsort_LengthOne_ReturnsZero` — `ArgsortTests`
@@ -970,7 +970,7 @@ _Add untested edge cases here during review._
 #### `SortIP_Empty_IsNoOp` — `VectorIntSortTests`
 
 - **Source:** `Tests/Core/Sorting/VectorIntSortTests.cs` · `[Fact]` · `GpuSerial`
-- **Given** Empty GPU `VectorInt` (`cache: false`).
+- **Given** Empty GPU `VectorInt` (`upload: Upload.Defer`).
 - **Then** After `SortAscIP`, vector `Length` remains `0`.
 
 #### `SortIP_LengthOne_IsNoOp` — `VectorIntSortTests`
@@ -1120,11 +1120,17 @@ _Add untested edge cases here during review._
 - **Given** A length-3 vector `[1, 2, 3]` with `Residence.Gpu`.
 - **Then** While nested `CpuScope()` scopes are open, `Residence` stays `ActiveCpu`; after the outer scope disposes, `Residence` is `Cpu`.
 
-#### `CpuScope_Begin_syncToGpu_uploadsOnDispose` — `ScopeTests`
+#### `CpuScope_uploadNow_uploadsOnDispose` — `ScopeTests`
 
 - **Source:** `Tests/Core/Vector/ScopeTests.cs` · `[Fact]`
-- **Given** A GPU-resident vector `[1, 2, 3]` edited through `CpuScopeAndSync()` (index 0 set to `99`).
+- **Given** A GPU-resident vector `[1, 2, 3]` edited through `CpuScope(Upload.Now)` (index 0 set to `99`).
 - **Then** After dispose, `Residence` is `InSync`, CPU `Value` and `Pull()` are close to `[99, 2, 3]`, and the scope exposes an editable view.
+
+#### `CpuScope_uploadDefer_keepsResidenceCpuOnDispose` — `ScopeTests`
+
+- **Source:** `Tests/Core/Vector/ScopeTests.cs` · `[Fact]`
+- **Given** A GPU-resident vector `[1, 2, 3]` edited through `CpuScope(Upload.Defer)` (index 0 set to `99`).
+- **Then** After dispose, `Residence` is `Cpu` and CPU `Value` is close to `[99, 2, 3]`; the upload waits for the next GPU operation.
 
 #### `CpuScope_Begin_crossContext_throwsWhenGpuScopeActive` — `ScopeTests`
 
@@ -1136,7 +1142,7 @@ _Add untested edge cases here during review._
 
 - **Source:** `Tests/Core/Vector/ScopeTests.cs` · `[Fact]`
 - **Given** A test `ICacheable<float>` with no editable CPU span (coherence-only stub).
-- **Then** `CpuScopeAndSync()` sets `ActiveCpu`, calls `SyncCPU`, has no view; on exit `Residence` is `InSync` and `UpdateCache` ran.
+- **Then** `CpuScope(Upload.Now)` sets `ActiveCpu`, calls `SyncCPU`, has no view; on exit `Residence` is `InSync` and `UpdateCache` ran.
 
 #### `CpuScope_View_throwsWhenNoEditableSpan` — `ScopeTests`
 
@@ -2981,7 +2987,7 @@ _Add untested edge cases here during review._
 #### `SetAt_WithCpuScope_SyncsGpu` — `Vector3IndexingTests`
 
 - **Source:** `Tests/Geometric/Vector3/Vector3IndexingTests.cs` · `[Fact]`
-- **Given** Two rows; index `5` set to `99f` inside `CpuScopeAndSync`.
+- **Given** Two rows; index `5` set to `99f` inside `CpuScope(Upload.Now)`.
 - **Then** `RetrieveReadOnlySpan()[5]` is `99f`.
 
 ### `Vector3OperatorsTests`

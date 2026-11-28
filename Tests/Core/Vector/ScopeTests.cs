@@ -10,11 +10,11 @@ public class ScopeTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 		var vector = CreateVector([1f, 2f, 3f]);
 		vector.Residence = Residence.Gpu;
 
-		using (vector.CpuScope())
+		using (vector.CpuScope(Upload.Defer))
 		{
 			vector.Residence.Should().Be(Residence.ActiveCpu);
 
-			using (vector.CpuScope())
+			using (vector.CpuScope(Upload.Defer))
 			{
 				vector.Residence.Should().Be(Residence.ActiveCpu);
 			}
@@ -26,12 +26,12 @@ public class ScopeTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 	}
 
 	[Fact]
-	public void CpuScope_Begin_syncToGpu_uploadsOnDispose()
+	public void CpuScope_uploadNow_uploadsOnDispose()
 	{
 		var vector = CreateVector([1f, 2f, 3f]);
 		vector.Residence = Residence.Gpu;
 
-		using (var scope = vector.CpuScopeAndSync())
+		using (var scope = vector.CpuScope(Upload.Now))
 		{
 			scope.HasView.Should().BeTrue();
 			EditableView<float> view = scope.View;
@@ -41,6 +41,22 @@ public class ScopeTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 		vector.Residence.Should().Be(Residence.InSync);
 		vector.Value.ShouldBeCloseTo([99f, 2f, 3f]);
 		vector.Pull().ShouldBeCloseTo([99f, 2f, 3f]);
+	}
+
+	[Fact]
+	public void CpuScope_uploadDefer_keepsResidenceCpuOnDispose()
+	{
+		var vector = CreateVector([1f, 2f, 3f]);
+		vector.Residence = Residence.Gpu;
+
+		using (var scope = vector.CpuScope(Upload.Defer))
+		{
+			EditableView<float> view = scope.View;
+			view[0] = 99f;
+		}
+
+		vector.Residence.Should().Be(Residence.Cpu);
+		vector.Value.ShouldBeCloseTo([99f, 2f, 3f]);
 	}
 
 	[Fact]
@@ -64,7 +80,7 @@ public class ScopeTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 	{
 		var host = new CoherenceOnlyCacheable();
 
-		using (var scope = host.CpuScopeAndSync())
+		using (var scope = host.CpuScope(Upload.Now))
 		{
 			scope.HasView.Should().BeFalse();
 			host.Residence.Should().Be(Residence.ActiveCpu);
@@ -169,17 +185,17 @@ public class ScopeTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 			SyncCPU();
 		}
 
-		public void ExitCpuScope(bool syncToGpu)
+		public void ExitCpuScope(Upload upload)
 		{
 			if (Interlocked.Decrement(ref _depth) != 0)
 				return;
 
 			ResidenceScopeHelper.TransitionOrReconcile(this, Residence.ActiveCpu, Residence.Cpu);
-			if (syncToGpu)
+			if (upload == Upload.Now)
 				UpdateCache();
 		}
 
-		public void RollbackCpuScopeEnter() => ExitCpuScope(syncToGpu: false);
+		public void RollbackCpuScopeEnter() => ExitCpuScope(Upload.Defer);
 
 		public void SetResidence(Residence value) => _residence.Value = value;
 

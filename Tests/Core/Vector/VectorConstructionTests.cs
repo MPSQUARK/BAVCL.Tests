@@ -5,11 +5,11 @@ namespace BAVCL.Tests.Core.VectorTests;
 public class VectorConstructionTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 {
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Constructor_WithValues_SetsDimensions(bool cache)
+    [InlineData(Upload.Now)]
+    [InlineData(Upload.Defer)]
+    public void Constructor_WithValues_SetsDimensions(Upload upload)
     {
-        var vector = CreateVector(VectorFactory.Small1D, cache: cache);
+        var vector = CreateVector(VectorFactory.Small1D, upload: upload);
 
         vector.Length.Should().Be(5);
         vector.Columns.Should().Be(0);

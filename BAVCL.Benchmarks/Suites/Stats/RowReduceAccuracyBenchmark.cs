@@ -22,8 +22,8 @@ public class RowReduceAccuracyBenchmark
 		KernelModuleLoader.Load<float>(Gpu, KernelWorkloads.Default);
 		float[] coeff = Enumerable.Repeat(0.1f, Cols).ToArray();
 		float[] matrix = Enumerable.Repeat(0.1f, Rows * Cols).ToArray();
-		_coeff = new Vector(Gpu, coeff, cache: true);
-		_matrix = new Vector(Gpu, matrix, Cols, cache: true);
+		_coeff = new Vector(coeff, upload: Upload.Now, gpu: Gpu);
+		_matrix = new Vector(matrix, columns: Cols, upload: Upload.Now, gpu: Gpu);
 	}
 
 	[Benchmark(Baseline = true)]

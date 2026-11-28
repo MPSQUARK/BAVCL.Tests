@@ -23,8 +23,8 @@ public class SortXip1MProbeBenchmarks
 		for (int i = 0; i < N; i++)
 			data[i] = rng.Next();
 
-		_source = new VectorInt(Gpu, data, cache: true);
-		_work = new VectorInt(Gpu, data, cache: true);
+		_source = new VectorInt(data, upload: Upload.Now, gpu: Gpu);
+		_work = new VectorInt(data, upload: Upload.Now, gpu: Gpu);
 	}
 
 	[IterationSetup]

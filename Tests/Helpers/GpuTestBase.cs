@@ -9,8 +9,8 @@ public abstract class GpuTestBase : IClassFixture<GpuTestFixture>
         Gpu = fixture.Gpu;
     }
 
-    protected Vector CreateVector(float[] values, int columns = 0, bool cache = true) =>
-        new(Gpu, values, columns, cache);
+    protected Vector CreateVector(float[] values, int columns = 0, Upload upload = Upload.Now) =>
+        new(values, columns, upload, Gpu);
 
     protected static float[] SyncValues(Vector vector) => vector.ToArray();
 
@@ -22,13 +22,13 @@ public abstract class GpuTestBase : IClassFixture<GpuTestFixture>
         vector.Pull().ShouldBeCloseTo(expected);
     }
 
-    protected Mask CreateMask(bool[] values, int columns = 0, bool cache = true) =>
-        new(Gpu, values, columns, cache);
+    protected Mask CreateMask(bool[] values, int columns = 0, Upload upload = Upload.Now) =>
+        new(values, columns, upload, Gpu);
 
     protected static bool[] SyncMaskBits(Mask mask) => mask.ToBoolArray();
 
-    protected VectorInt CreateVectorInt(int[] values, int columns = 0, bool cache = true) =>
-        new(Gpu, values, columns, cache);
+    protected VectorInt CreateVectorInt(int[] values, int columns = 0, Upload upload = Upload.Now) =>
+        new(values, columns, upload, Gpu);
 
     protected static int[] SyncValues(VectorInt vector) => vector.ToArray();
 }

@@ -10,7 +10,7 @@ public class SortingDomainLoadTests
 	{
 		global::BAVCL.GPU gpu = GPUManager.GetGPU();
 		KernelModuleLoader.Load<float>(gpu, KernelWorkloads.Default);
-		var vector = new Vector(gpu, [3f, 1f, 2f]);
+		var vector = new Vector([3f, 1f, 2f], gpu: gpu);
 
 		var act = () => vector.SortAscXIP();
 
@@ -23,7 +23,7 @@ public class SortingDomainLoadTests
 	{
 		global::BAVCL.GPU gpu = GPUManager.GetGPU();
 		KernelModuleLoader.Load<float>(gpu, KernelWorkloads.Default);
-		var vector = new Vector(gpu, [3f, 1f, 2f]);
+		var vector = new Vector([3f, 1f, 2f], gpu: gpu);
 
 		var act = () => vector.ArgsortAscX();
 
@@ -36,7 +36,7 @@ public class SortingDomainLoadTests
 	{
 		global::BAVCL.GPU gpu = GPUManager.GetGPU();
 		KernelModuleLoader.Load<int>(gpu, KernelWorkloads.Default);
-		var vector = new VectorInt(gpu, [3, 1, 2, 6, 5, 4], columns: 3);
+		var vector = new VectorInt([3, 1, 2, 6, 5, 4], columns: 3, gpu: gpu);
 
 		var act = () => vector.SortAscXIP();
 

@@ -81,7 +81,7 @@ public sealed class SortMemoryPressureTests(TightMemoryGpuFixture fixture) : ICl
 	void AssertIntSortRoundTrip(int columns, SortOrder order)
 	{
 		int[] data = RandomIntData(VectorLength);
-		var vector = new VectorInt(_gpu, data, columns);
+		var vector = new VectorInt(data, columns, gpu: _gpu);
 		int[] expected = (int[])data.Clone();
 		SortReference(expected, columns, order);
 
@@ -96,7 +96,7 @@ public sealed class SortMemoryPressureTests(TightMemoryGpuFixture fixture) : ICl
 	void AssertFloatSortRoundTrip(int columns, SortOrder order)
 	{
 		float[] data = RandomFloatData(VectorLength);
-		var vector = new Vector(_gpu, data, columns);
+		var vector = new Vector(data, columns, gpu: _gpu);
 		float[] expected = (float[])data.Clone();
 		SortReference(expected, columns, order);
 
@@ -155,9 +155,9 @@ public sealed class SortMemoryPressureTests(TightMemoryGpuFixture fixture) : ICl
 	void AssertIntArgsortXipRoundTrip(int columns)
 	{
 		int[] data = RandomIntData(VectorLength);
-		var input = new VectorInt(_gpu, data, columns);
+		var input = new VectorInt(data, columns, gpu: _gpu);
 		int[] before = input.ToArray();
-		var indices = new VectorInt(_gpu, new int[VectorLength], columns);
+		var indices = new VectorInt(new int[VectorLength], columns, gpu: _gpu);
 
 		input.ArgsortAscXIP(indices);
 
@@ -168,7 +168,7 @@ public sealed class SortMemoryPressureTests(TightMemoryGpuFixture fixture) : ICl
 	void AssertIntArgsortRoundTrip(int columns)
 	{
 		int[] data = RandomIntData(VectorLength);
-		var input = new VectorInt(_gpu, data, columns);
+		var input = new VectorInt(data, columns, gpu: _gpu);
 		int[] before = input.ToArray();
 
 		VectorInt indices = columns == 0 ? input.ArgsortAscX() : input.ArgsortDescX();
@@ -181,7 +181,7 @@ public sealed class SortMemoryPressureTests(TightMemoryGpuFixture fixture) : ICl
 	void AssertFloatArgsortRoundTrip(int columns)
 	{
 		float[] data = RandomFloatData(VectorLength);
-		var input = new Vector(_gpu, data, columns);
+		var input = new Vector(data, columns, gpu: _gpu);
 		float[] before = input.ToArray();
 
 		VectorInt indices = columns == 0 ? input.ArgsortAscX() : input.ArgsortDescX();

@@ -31,8 +31,8 @@ public class DotBenchmark
 			right[i] = (float)rng.NextDouble();
 		}
 
-		_left = new Vector(Gpu, left, cache: true);
-		_right = new Vector(Gpu, right, cache: true);
+		_left = new Vector(left, upload: Upload.Now, gpu: Gpu);
+		_right = new Vector(right, upload: Upload.Now, gpu: Gpu);
 	}
 
 	[Benchmark(Baseline = true)]

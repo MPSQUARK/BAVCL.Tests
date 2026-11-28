@@ -16,13 +16,13 @@ public class MemoryTransferBenchmarks
 	public void Setup()
 	{
 		_gpu = GPUManager.Default;
-		_inSync = new Vector(_gpu, Data(N), cache: true);
+		_inSync = new Vector(Data(N), upload: Upload.Now, gpu: _gpu);
 		_gpuResident = CreateGpuResident(N);
 	}
 
 	static Vector CreateGpuResident(int length)
 	{
-		var vector = new Vector(GPUManager.Default, Data(length), cache: true);
+		var vector = new Vector(Data(length), upload: Upload.Now);
 		vector.Residence = Residence.Gpu;
 		return vector;
 	}
@@ -48,7 +48,7 @@ public class MemoryTransferBenchmarks
 	[Benchmark]
 	public void AllocateAndUpload()
 	{
-		var vector = new Vector(_gpu, Data(N), cache: false);
+		var vector = new Vector(Data(N), upload: Upload.Defer, gpu: _gpu);
 		vector.UpdateCache();
 	}
 }

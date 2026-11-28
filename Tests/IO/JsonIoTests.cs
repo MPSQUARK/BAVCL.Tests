@@ -43,7 +43,7 @@ public class JsonIoTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 		string dir = TempFileHelper.CreateTempDirectory();
 		try
 		{
-			var original = CreateVector([], columns: 0, cache: false);
+			var original = CreateVector([], columns: 0, upload: Upload.Defer);
 
 			IO.Serialize<Vector, JsonFormatter>(original, "empty", dir);
 			var loaded = IO.Deserialize<Vector, JsonFormatter>(Gpu, "empty", dir);
@@ -84,7 +84,7 @@ public class JsonIoTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 		string dir = TempFileHelper.CreateTempDirectory();
 		try
 		{
-			var original = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+			var original = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 
 			IO.Serialize<Vector3, JsonFormatter>(original, "v3", dir);
 			var loaded = IO.Deserialize<Vector3, JsonFormatter>(Gpu, "v3", dir);

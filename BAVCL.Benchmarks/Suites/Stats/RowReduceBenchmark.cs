@@ -46,10 +46,10 @@ public class RowReduceBenchmark
 			matrixInt[i] = rng.Next(1, 10);
 		}
 
-		_coeff = new Vector(Gpu, coeff, cache: true);
-		_matrix = new Vector(Gpu, matrix, Cols, cache: true);
-		_coeffInt = new VectorInt(Gpu, coeffInt, cache: true);
-		_matrixInt = new VectorInt(Gpu, matrixInt, Cols, cache: true);
+		_coeff = new Vector(coeff, upload: Upload.Now, gpu: Gpu);
+		_matrix = new Vector(matrix, columns: Cols, upload: Upload.Now, gpu: Gpu);
+		_coeffInt = new VectorInt(coeffInt, upload: Upload.Now, gpu: Gpu);
+		_matrixInt = new VectorInt(matrixInt, columns: Cols, upload: Upload.Now, gpu: Gpu);
 	}
 
 	[Benchmark(Baseline = true)]

@@ -4,7 +4,7 @@ namespace BAVCL.Tests.Geometric.Vector3Tests;
 
 public class Vector3OperatorsTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 {
-    private BAVCL.Geometric.Vector3 CreateVec3(float[] values) => new(Gpu, values);
+    private BAVCL.Geometric.Vector3 CreateVec3(float[] values) => new(values, gpu: Gpu);
 
     [Fact]
     public void Addition_AddsElementWise()

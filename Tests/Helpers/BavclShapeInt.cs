@@ -5,10 +5,10 @@ namespace BAVCL.Tests.Helpers;
 /// </summary>
 public static class BavclShapeInt
 {
-    public static VectorInt Create(GPU gpu, int[] numpyShape, int[] data, bool cache = true)
+    public static VectorInt Create(GPU gpu, int[] numpyShape, int[] data, Upload upload = Upload.Now)
     {
         int columns = BavclShape.NumpyColumns(numpyShape);
-        return new VectorInt(gpu, data, columns, cache);
+        return new VectorInt(data, columns, upload, gpu);
     }
 
     public static int[] ExpectedBinary(

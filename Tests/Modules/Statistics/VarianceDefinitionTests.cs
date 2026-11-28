@@ -35,7 +35,7 @@ public class VarianceDefinitionTests(GpuTestFixture fixture) : GpuTestBase(fixtu
     [Fact]
     public void SampleVar_Empty_ReturnsZero()
     {
-        var vector = new Vector(Gpu, 0);
+        var vector = new Vector([], upload: Upload.Defer, gpu: Gpu);
         vector.SampleVar().Should().Be(0f);
         vector.SampleVarX().Should().Be(0f);
     }

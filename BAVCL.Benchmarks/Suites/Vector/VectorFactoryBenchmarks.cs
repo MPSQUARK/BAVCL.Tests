@@ -17,25 +17,25 @@ public class VectorFactoryBenchmarks
 		_gpu = GPUManager.Default;
 		_random = new Random(42);
 		int half = Math.Max(1, N / 2);
-		_left = new Vector(_gpu, Data(half), cache: true);
-		_right = new Vector(_gpu, Data(half, half), cache: true);
-		_appendTarget = new Vector(_gpu, Data(half), cache: true);
+		_left = new Vector(Data(half), upload: Upload.Now, gpu: _gpu);
+		_right = new Vector(Data(half, half), upload: Upload.Now, gpu: _gpu);
+		_appendTarget = new Vector(Data(half), upload: Upload.Now, gpu: _gpu);
 	}
 
 	static float[] Data(int length, int offset = 0) =>
 		Enumerable.Range(offset, length).Select(i => (float)i).ToArray();
 
-	[Benchmark] public Vector Arange() => Vector.ArangeX(_gpu, 0f, N, 1f);
-	[Benchmark] public Vector Linspace() => Vector.LinspaceX(_gpu, 0f, 1f, N);
-	[Benchmark] public Vector Zeros() => Vector.ZerosX(_gpu, N);
-	[Benchmark] public Vector Fill() => Vector.FillX(_gpu, 3.14f, N);
-	[Benchmark] public Vector Ones() => Vector.OnesX(_gpu, N);
-	[Benchmark] public Vector UniformSeeded() => Vector.RandomUniformX(_gpu, N, 0f, 1f, seed: 42);
-	[Benchmark] public Vector UniformNonDeterministic() => Vector.RandomUniformX(_gpu, N, 0f, 1f);
+	[Benchmark] public Vector Arange() => Vector.ArangeX(0f, N, 1f, gpu: _gpu);
+	[Benchmark] public Vector Linspace() => Vector.LinspaceX(0f, 1f, N, gpu: _gpu);
+	[Benchmark] public Vector Zeros() => Vector.ZerosX(N, gpu: _gpu);
+	[Benchmark] public Vector Fill() => Vector.FillX(3.14f, N, gpu: _gpu);
+	[Benchmark] public Vector Ones() => Vector.OnesX(N, gpu: _gpu);
+	[Benchmark] public Vector UniformSeeded() => Vector.RandomUniformX(N, 0f, 1f, seed: 42, gpu: _gpu);
+	[Benchmark] public Vector UniformNonDeterministic() => Vector.RandomUniformX(N, 0f, 1f, gpu: _gpu);
 
 	[Benchmark]
 	public Vector HostArangeUpload() =>
-		new Vector(_gpu, Data(N), cache: true);
+		new Vector(Data(N), upload: Upload.Now, gpu: _gpu);
 
 	[Benchmark]
 	public Vector HostUniformUpload()
@@ -43,7 +43,7 @@ public class VectorFactoryBenchmarks
 		float[] values = new float[N];
 		for (int i = 0; i < values.Length; i++)
 			values[i] = (float)_random.NextDouble();
-		return new Vector(_gpu, values, cache: true);
+		return new Vector(values, upload: Upload.Now, gpu: _gpu);
 	}
 	[Benchmark] public Vector Append() => Vector.Append(_left, _right);
 
@@ -54,7 +54,7 @@ public class VectorFactoryBenchmarks
 	public void ResetAppendTarget()
 	{
 		int half = Math.Max(1, N / 2);
-		_appendTarget = new Vector(_gpu, Data(half), cache: true);
+		_appendTarget = new Vector(Data(half), upload: Upload.Now, gpu: _gpu);
 	}
 
 	[Benchmark] public Vector Merge() => Vector.Merge(_left, _right);

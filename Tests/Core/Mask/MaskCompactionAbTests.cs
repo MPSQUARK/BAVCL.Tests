@@ -75,8 +75,8 @@ public class MaskCompactionAbTests(GpuTestFixture fixture) : GpuTestBase(fixture
 		Vector vector = CreateVector([10f, 20f, 30f, 40f]);
 		Mask mask = CreateMask([true, false, true, false]);
 
-		float[] legacy = SyncValues(MaskCompactionCpu.Filter(vector, mask, syncToGpu: false));
-		float[] scan = SyncValues(MaskCompactionCpu.Filter(vector, mask, syncToGpu: false));
+		float[] legacy = SyncValues(MaskCompactionCpu.Filter(vector, mask, upload: Upload.Defer));
+		float[] scan = SyncValues(MaskCompactionCpu.Filter(vector, mask, upload: Upload.Defer));
 
 		scan.ShouldBeCloseTo(legacy);
 	}

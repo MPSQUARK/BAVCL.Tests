@@ -8,7 +8,7 @@ public class Vector3ConversionTests(GpuTestFixture fixture) : GpuTestBase(fixtur
     [Fact]
     public void ToVector_ConvertsToGenericVector()
     {
-        var vec3 = new Vector3(Gpu, VectorFactory.Vector3Data);
+        var vec3 = new Vector3(VectorFactory.Vector3Data, gpu: Gpu);
 
         var vector = vec3.ToVector();
 

@@ -30,7 +30,7 @@ public class VectorIndexingTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     {
         var vector = CreateVector([.. VectorFactory.Small1D]);
 
-        using (var scope = vector.CpuScopeAndSync())
+        using (var scope = vector.CpuScope(Upload.Now))
         {
             EditableView<float> view = scope.View;
             view[2] = 99f;

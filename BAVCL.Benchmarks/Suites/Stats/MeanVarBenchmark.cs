@@ -25,7 +25,7 @@ public class MeanVarBenchmark
 		float[] data = new float[N];
 		for (int i = 0; i < N; i++)
 			data[i] = (float)rng.NextDouble() * 100f;
-		_vector = new Vector(Gpu, data, cache: true);
+		_vector = new Vector(data, upload: Upload.Now, gpu: Gpu);
 	}
 
 	[Benchmark(Baseline = true)]

@@ -7,7 +7,7 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void ZerosX_CreatesZeroFilledVector()
     {
-        var vector = ZerosX(Gpu, 5, 0);
+        var vector = Vector.ZerosX(5, 0, gpu: Gpu);
 
         SyncValues(vector).Should().AllBeEquivalentTo(0f);
         vector.Length.Should().Be(5);
@@ -16,7 +16,7 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void OnesX_CreatesOneFilledVector()
     {
-        var vector = OnesX(Gpu, 4);
+        var vector = Vector.OnesX(4, gpu: Gpu);
 
         SyncValues(vector).Should().AllBeEquivalentTo(1f);
     }
@@ -24,7 +24,7 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void FillX_CreatesConstantVector()
     {
-        var vector = FillX(Gpu, 3.5f, 3, 0);
+        var vector = Vector.FillX(3.5f, 3, 0, gpu: Gpu);
 
         SyncValues(vector).Should().AllBeEquivalentTo(3.5f);
     }
@@ -50,7 +50,7 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void ArangeX_CreatesVector()
     {
-        var vector = ArangeX(Gpu, 2f, 8f, 2f);
+        var vector = Vector.ArangeX(2f, 8f, 2f, gpu: Gpu);
 
         SyncValues(vector).ShouldBeCloseTo([2f, 4f, 6f]);
     }
@@ -58,7 +58,7 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void ArangeX_UsesHalfOpenNonDivisibleRange()
     {
-        var vector = ArangeX(Gpu, 0f, 10f, 3f);
+        var vector = Vector.ArangeX(0f, 10f, 3f, gpu: Gpu);
 
         SyncValues(vector).ShouldBeCloseTo([0f, 3f, 6f, 9f]);
     }
@@ -66,7 +66,7 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void ArangeX_AdjustsPositiveStepForDescendingRange()
     {
-        var vector = ArangeX(Gpu, 8f, 2f, 2f);
+        var vector = Vector.ArangeX(8f, 2f, 2f, gpu: Gpu);
 
         SyncValues(vector).ShouldBeCloseTo([8f, 6f, 4f]);
     }
@@ -84,7 +84,7 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void LinspaceX_CreatesVector()
     {
-        var vector = LinspaceX(Gpu, 0f, 4f, 3);
+        var vector = Vector.LinspaceX(0f, 4f, 3, gpu: Gpu);
 
         SyncValues(vector).ShouldBeCloseTo([0f, 2f, 4f]);
     }
@@ -92,7 +92,7 @@ public class VectorFactoriesTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void LinspaceX_IncludesBothEndpoints()
     {
-        var vector = LinspaceX(Gpu, -1f, 1f, 5);
+        var vector = Vector.LinspaceX(-1f, 1f, 5, gpu: Gpu);
 
         SyncValues(vector).ShouldBeCloseTo([-1f, -0.5f, 0f, 0.5f, 1f]);
     }

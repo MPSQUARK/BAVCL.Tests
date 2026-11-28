@@ -38,7 +38,7 @@ public static class MaskCompactionAbGateReport
 		sb.AppendLine();
 		sb.AppendLine("| Track | Legacy | New | Notes |");
 		sb.AppendLine("|-------|--------|-----|-------|");
-		sb.AppendLine("| **CPU** | `SelectedSourceIndices` + CPU gather | CPU flags + exclusive scan + CPU compact | Both stay on host (`syncToGpu: false`) |");
+		sb.AppendLine("| **CPU** | `SelectedSourceIndices` + CPU gather | CPU flags + exclusive scan + CPU compact | Both stay on host (`upload: Upload.Defer`) |");
 		sb.AppendLine("| **GPU** | Device `gather` from pre-built index buffer | Full scan pipeline (`maskBroadcastFlags` → scan → compact) | Same fixed mask/vector per N; legacy indices built once per row |");
 		sb.AppendLine();
 		sb.AppendLine("Accuracy checks use **end-to-end** legacy `FilterX` (CPU indices + GPU gather) vs new `FilterX` (scan pipeline) — correctness only, not timed together.");
@@ -123,10 +123,10 @@ public static class MaskCompactionAbGateReport
 	}
 
 	static PerfPair RunCpuPair(Vector vector, Mask mask, int[] _, int[] __) => new(
-		MedianMs(() => MaskCompactionReference.Filter(vector, mask, syncToGpu: false)),
-		MedianMs(() => MaskCompactionCpu.Filter(vector, mask, syncToGpu: false)),
-		MedianMs(() => MaskCompactionReference.Partition(vector, mask, syncToGpu: false)),
-		MedianMs(() => MaskCompactionCpu.Partition(vector, mask, syncToGpu: false)));
+		MedianMs(() => MaskCompactionReference.Filter(vector, mask, upload: Upload.Defer)),
+		MedianMs(() => MaskCompactionCpu.Filter(vector, mask, upload: Upload.Defer)),
+		MedianMs(() => MaskCompactionReference.Partition(vector, mask, upload: Upload.Defer)),
+		MedianMs(() => MaskCompactionCpu.Partition(vector, mask, upload: Upload.Defer)));
 
 	static PerfPair RunGpuPair(Vector vector, Mask mask, int[] filterIndices, int[] falseIndices)
 	{
@@ -173,7 +173,7 @@ public static class MaskCompactionAbGateReport
 		{
 			Vector v = new(Gpu, [10f, 20f, 30f, 40f]);
 			Mask m = new(Gpu, [true, false, true, false]);
-			return FloatEqual(MaskCompactionCpu.Filter(v, m, syncToGpu: false), MaskCompaction.FilterX(v, m));
+			return FloatEqual(MaskCompactionCpu.Filter(v, m, upload: Upload.Defer), MaskCompaction.FilterX(v, m));
 		});
 
 		yield return new("Partition 1D", () =>

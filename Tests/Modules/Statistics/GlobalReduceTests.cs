@@ -233,7 +233,7 @@ public class GlobalReduceTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Sum_Empty_ReturnsZero()
     {
-        var vector = new Vector(Gpu, 0);
+        var vector = new Vector([], upload: Upload.Defer, gpu: Gpu);
         vector.Sum().Should().Be(0f);
         vector.SumX().Should().Be(0f);
     }
@@ -241,7 +241,7 @@ public class GlobalReduceTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void All_Empty_ReturnsTrue()
     {
-        var vector = new Vector(Gpu, 0);
+        var vector = new Vector([], upload: Upload.Defer, gpu: Gpu);
         vector.All().Should().BeTrue();
         vector.AllX().Should().BeTrue();
     }
@@ -249,7 +249,7 @@ public class GlobalReduceTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Mean_Empty_ThrowsDivideByZero()
     {
-        var vector = new Vector(Gpu, 0);
+        var vector = new Vector([], upload: Upload.Defer, gpu: Gpu);
         var actCpu = () => vector.Mean();
         var actGpu = () => vector.MeanX();
         actCpu.Should().Throw<DivideByZeroException>();
@@ -259,7 +259,7 @@ public class GlobalReduceTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Min_Empty_FloatCpuThrows_InvalidOperation_GpuReturnsNaN()
     {
-        var vector = new Vector(Gpu, 0);
+        var vector = new Vector([], upload: Upload.Defer, gpu: Gpu);
         var actCpu = () => vector.Min();
         actCpu.Should().Throw<InvalidOperationException>();
         vector.MinX().Should().Be(float.NaN);
@@ -268,7 +268,7 @@ public class GlobalReduceTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Min_Empty_VectorInt_ThrowsInvalidOperation()
     {
-        var vector = new VectorInt(Gpu, 0);
+        var vector = new VectorInt([], upload: Upload.Defer, gpu: Gpu);
         var actCpu = () => vector.Min();
         var actGpu = () => vector.MinX();
         actCpu.Should().Throw<InvalidOperationException>();

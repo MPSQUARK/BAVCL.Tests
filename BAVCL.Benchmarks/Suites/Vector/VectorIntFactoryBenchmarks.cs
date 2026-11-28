@@ -10,11 +10,11 @@ public class VectorIntFactoryBenchmarks
 	[GlobalSetup]
 	public void Setup() => _gpu = GPUManager.Default;
 
-	[Benchmark] public VectorInt Zeros() => VectorInt.ZerosX(_gpu, N);
-	[Benchmark] public VectorInt Ones() => VectorInt.OnesX(_gpu, N);
-	[Benchmark] public VectorInt Fill() => VectorInt.FillX(_gpu, 7, N);
+	[Benchmark] public VectorInt Zeros() => VectorInt.ZerosX(N, gpu: _gpu);
+	[Benchmark] public VectorInt Ones() => VectorInt.OnesX(N, gpu: _gpu);
+	[Benchmark] public VectorInt Fill() => VectorInt.FillX(7, N, gpu: _gpu);
 	[Benchmark] public VectorInt UniformSeeded() =>
-		VectorInt.RandomUniformX(_gpu, N, -100, 100, seed: 42);
+		VectorInt.RandomUniformX(N, -100, 100, seed: 42, gpu: _gpu);
 	[Benchmark] public VectorInt UniformNonDeterministic() =>
-		VectorInt.RandomUniformX(_gpu, N, -100, 100);
+		VectorInt.RandomUniformX(N, -100, 100, gpu: _gpu);
 }

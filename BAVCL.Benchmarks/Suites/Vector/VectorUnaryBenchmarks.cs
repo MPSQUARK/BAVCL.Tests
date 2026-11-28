@@ -13,7 +13,7 @@ public class VectorUnaryBenchmarks
 	{
 		_gpu = GPUManager.Default;
 		var values = Enumerable.Range(0, N).Select(i => (float)(i % 100 - 50)).ToArray();
-		_data = new Vector(_gpu, values, cache: true);
+		_data = new Vector(values, upload: Upload.Now, gpu: _gpu);
 	}
 
 	[Benchmark] public Vector AbsX() => Vector.AbsX(_data);

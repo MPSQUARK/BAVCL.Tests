@@ -38,8 +38,8 @@ public class SortBenchmarks
 			floatData[i] = (float)rng.NextDouble() * 1000f;
 		}
 
-		_intVector = new VectorInt(Gpu, intData, cache: true);
-		_floatVector = new Vector(Gpu, floatData, cache: true);
+		_intVector = new VectorInt(intData, upload: Upload.Now, gpu: Gpu);
+		_floatVector = new Vector(floatData, upload: Upload.Now, gpu: Gpu);
 
 		int rows = Math.Max(4, (int)Math.Sqrt(N));
 		int cols = Math.Max(1, N / rows);
@@ -52,10 +52,10 @@ public class SortBenchmarks
 			floatMatrixData[i] = (float)rng.NextDouble() * 1000f;
 		}
 
-		_intMatrix = new VectorInt(Gpu, intMatrixData, columns: cols, cache: true);
-		_floatMatrix = new Vector(Gpu, floatMatrixData, columns: cols, cache: true);
-		_intSink = new VectorInt(Gpu, 1);
-		_floatSink = new Vector(Gpu, 1);
+		_intMatrix = new VectorInt(intMatrixData, columns: cols, upload: Upload.Now, gpu: Gpu);
+		_floatMatrix = new Vector(floatMatrixData, columns: cols, upload: Upload.Now, gpu: Gpu);
+		_intSink = new VectorInt(1, gpu: Gpu);
+		_floatSink = new Vector(1, gpu: Gpu);
 	}
 
 	[Benchmark] public void IntSort_Cpu_Asc_1D() => Consume(_intVector.SortAsc());

@@ -16,7 +16,7 @@ public class SpanReadBenchmarks
 	{
 		_gpu = GPUManager.Default;
 		float[] data = Enumerable.Range(0, N).Select(i => (float)i).ToArray();
-		_vector = new Vector(_gpu, data, cache: true);
+		_vector = new Vector(data, upload: Upload.Now, gpu: _gpu);
 		_vector.Residence = Residence.Gpu;
 	}
 

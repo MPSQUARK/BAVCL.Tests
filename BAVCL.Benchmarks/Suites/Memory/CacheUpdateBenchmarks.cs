@@ -14,7 +14,7 @@ public class CacheUpdateBenchmarks
 	public void Setup()
 	{
 		GPU gpu = GPUManager.Default;
-		_vector = new Vector(gpu, Data(N), cache: true);
+		_vector = new Vector(Data(N), upload: Upload.Now, gpu: gpu);
 	}
 
 	static float[] Data(int n) =>

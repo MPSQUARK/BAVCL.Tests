@@ -8,7 +8,7 @@ public class Vector3StructuralTests(GpuTestFixture fixture) : GpuTestBase(fixtur
     [Fact]
     public void Copy_CreatesEqualVector3()
     {
-        var original = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+        var original = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 
         var copy = original.Copy();
 
@@ -20,8 +20,8 @@ public class Vector3StructuralTests(GpuTestFixture fixture) : GpuTestBase(fixtur
     [Fact]
     public void Concat_AppendsVector3Values()
     {
-        var a = new Vector3(Gpu, [1f, 2f, 3f]);
-        var b = new Vector3(Gpu, [4f, 5f, 6f]);
+        var a = new Vector3([1f, 2f, 3f], gpu: Gpu);
+        var b = new Vector3([4f, 5f, 6f], gpu: Gpu);
 
         var result = a.Concat(b);
 
@@ -33,7 +33,7 @@ public class Vector3StructuralTests(GpuTestFixture fixture) : GpuTestBase(fixtur
     [Fact]
     public void AccessRow_ReturnsSingleVertexRow()
     {
-        var vec = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+        var vec = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 
         var row = vec.AccessRow(1);
 

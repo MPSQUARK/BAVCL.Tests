@@ -28,7 +28,7 @@ public class VarReducePathBenchmark
 		for (int i = 0; i < N; i++)
 			data[i] = 100_000f + (float)rng.NextDouble() * 5f;
 
-		_vector = new Vector(Gpu, data, cache: true);
+		_vector = new Vector(data, upload: Upload.Now, gpu: Gpu);
 	}
 
 	[Benchmark]

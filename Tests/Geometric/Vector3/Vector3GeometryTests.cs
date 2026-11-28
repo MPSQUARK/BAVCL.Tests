@@ -9,8 +9,8 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Cross_ProducesPerpendicularVector()
     {
-        var a = new Vector3(Gpu, [1f, 0f, 0f]);
-        var b = new Vector3(Gpu, [0f, 1f, 0f]);
+        var a = new Vector3([1f, 0f, 0f], gpu: Gpu);
+        var b = new Vector3([0f, 1f, 0f], gpu: Gpu);
 
         var result = a.CrossX(b);
 
@@ -21,7 +21,7 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Magnitude_ReturnsLengthPerRow()
     {
-        var vec = new Vector3(Gpu, [3f, 4f, 0f]);
+        var vec = new Vector3([3f, 4f, 0f], gpu: Gpu);
 
         var magnitudes = vec.MagnitudeX();
 
@@ -32,8 +32,8 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Distance_ReturnsDistancePerRow()
     {
-        var a = new Vector3(Gpu, [0f, 0f, 0f]);
-        var b = new Vector3(Gpu, [3f, 4f, 0f]);
+        var a = new Vector3([0f, 0f, 0f], gpu: Gpu);
+        var b = new Vector3([3f, 4f, 0f], gpu: Gpu);
 
         var distances = a.DistanceX(b);
 
@@ -44,8 +44,8 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Dot_OrthogonalVectors_ReturnsZero()
     {
-        var a = new Vector3(Gpu, [1f, 0f, 0f]);
-        var b = new Vector3(Gpu, [0f, 1f, 0f]);
+        var a = new Vector3([1f, 0f, 0f], gpu: Gpu);
+        var b = new Vector3([0f, 1f, 0f], gpu: Gpu);
 
         var result = a.DotX(b);
 
@@ -56,7 +56,7 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Dot_SameVector_ReturnsMagnitudeSquared()
     {
-        var vec = new Vector3(Gpu, [3f, 4f, 0f]);
+        var vec = new Vector3([3f, 4f, 0f], gpu: Gpu);
 
         var result = vec.DotX(vec);
 
@@ -67,8 +67,8 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Dot_Batch_ReturnsPerRowScalars()
     {
-        var a = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
-        var b = new Vector3(Gpu, [7f, 8f, 9f, 1f, 0f, 0f]);
+        var a = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
+        var b = new Vector3([7f, 8f, 9f, 1f, 0f, 0f], gpu: Gpu);
 
         var result = a.DotX(b);
 
@@ -80,8 +80,8 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Dot_DifferentLengths_ThrowsLengthMismatchException()
     {
-        var a = new Vector3(Gpu, [1f, 2f, 3f]);
-        var b = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+        var a = new Vector3([1f, 2f, 3f], gpu: Gpu);
+        var b = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 
         var act = () => a.DotX(b);
 
@@ -92,8 +92,8 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Dot_StaticAndInstance_ReturnEqualResults()
     {
-        var a = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
-        var b = new Vector3(Gpu, [7f, 8f, 9f, 1f, 0f, 0f]);
+        var a = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
+        var b = new Vector3([7f, 8f, 9f, 1f, 0f, 0f], gpu: Gpu);
 
         var staticResult = Vector3.DotX(a, b);
         var instanceResult = a.DotX(b);
@@ -106,8 +106,8 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Magnitude_DifferentLengths_ThrowsLengthMismatchException()
     {
-        var a = new Vector3(Gpu, [1f, 2f, 3f]);
-        var b = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f]);
+        var a = new Vector3([1f, 2f, 3f], gpu: Gpu);
+        var b = new Vector3([1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f], gpu: Gpu);
 
         var act = () => a.MagnitudeX(b);
 
@@ -118,8 +118,8 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Distance_DifferentLengths_ThrowsLengthMismatchException()
     {
-        var a = new Vector3(Gpu, [1f, 2f, 3f]);
-        var b = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+        var a = new Vector3([1f, 2f, 3f], gpu: Gpu);
+        var b = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 
         var act = () => a.DistanceX(b);
 
@@ -130,7 +130,7 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Normalise_SingleVec3_ReturnsUnitVector()
     {
-        var vec = new Vector3(Gpu, [1f, 2f, 3f]);
+        var vec = new Vector3([1f, 2f, 3f], gpu: Gpu);
         float invMagnitude = 1f / MathF.Sqrt(14f);
 
         var result = vec.NormaliseX();
@@ -142,7 +142,7 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Normalise_Batch_NormalisesEachRowIndependently()
     {
-        var vec = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f, 10f, 11f, 12f]);
+        var vec = new Vector3([1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f, 10f, 11f, 12f], gpu: Gpu);
 
         var result = Vector3.NormaliseX(vec);
 
@@ -164,7 +164,7 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Normalise_PostNormaliseMagnitude_IsApproximatelyOne()
     {
-        var vec = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f, 10f, 11f, 12f]);
+        var vec = new Vector3([1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f, 10f, 11f, 12f], gpu: Gpu);
 
         var normalised = vec.NormaliseX();
         var magnitudes = normalised.MagnitudeX();
@@ -177,7 +177,7 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Normalise_ZeroVector_ProducesNaN()
     {
-        var result = new Vector3(Gpu, [0f, 0f, 0f]).NormaliseX();
+        var result = new Vector3([0f, 0f, 0f], gpu: Gpu).NormaliseX();
 
         result.SyncCPU();
         result.Value.Should().AllSatisfy(v => float.IsNaN(v).Should().BeTrue());
@@ -186,7 +186,7 @@ public class Vector3GeometryTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Normalise_StaticAndInstance_ReturnEqualResults()
     {
-        var vec = new Vector3(Gpu, [3f, 4f, 0f, 1f, 1f, 1f]);
+        var vec = new Vector3([3f, 4f, 0f, 1f, 1f, 1f], gpu: Gpu);
 
         var staticResult = Vector3.NormaliseX(vec);
         var instanceResult = vec.NormaliseX();

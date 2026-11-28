@@ -18,7 +18,7 @@ public class SumAccuracyBenchmark
 	public void Setup()
 	{
 		KernelModuleLoader.Load<float>(Gpu, KernelWorkloads.Statistics);
-		_vector = new Vector(Gpu, Enumerable.Repeat(Value, N).ToArray(), cache: true);
+		_vector = new Vector(Enumerable.Repeat(Value, N).ToArray(), upload: Upload.Now, gpu: Gpu);
 	}
 
 	[Benchmark(Baseline = true)]

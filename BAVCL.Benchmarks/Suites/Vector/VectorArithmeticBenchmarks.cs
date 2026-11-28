@@ -13,8 +13,8 @@ public class VectorArithmeticBenchmarks
 	public void Setup()
 	{
 		_gpu = GPUManager.Default;
-		_a = new Vector(_gpu, Data(N), cache: true);
-		_b = new Vector(_gpu, Data(N, 0.5f), cache: true);
+		_a = new Vector(Data(N), upload: Upload.Now, gpu: _gpu);
+		_b = new Vector(Data(N, 0.5f), upload: Upload.Now, gpu: _gpu);
 	}
 
 	static float[] Data(int n, float scale = 1f) =>

@@ -10,7 +10,7 @@ public class GeneratorsKernelLoadTests
 	{
 		using global::BAVCL.GPU gpu = GPUManager.GetGPU<LRU>(forceCPU: true);
 
-		Action act = () => Vector.ArangeX(gpu, 0f, 4f, 1f);
+		Action act = () => Vector.ArangeX(0f, 4f, 1f, gpu: gpu);
 
 		act.Should().Throw<KernelNotCompiledException>()
 			.WithMessage("*fillSequence*");
@@ -21,7 +21,7 @@ public class GeneratorsKernelLoadTests
 	{
 		using global::BAVCL.GPU gpu = GPUManager.GetGPU<LRU>(forceCPU: true);
 
-		Action act = () => Vector.RandomUniformX(gpu, 4, 0f, 1f, seed: 1);
+		Action act = () => Vector.RandomUniformX(4, 0f, 1f, seed: 1, gpu: gpu);
 
 		act.Should().Throw<KernelNotCompiledException>()
 			.WithMessage("*scaleUniform*");
@@ -32,7 +32,7 @@ public class GeneratorsKernelLoadTests
 	{
 		using global::BAVCL.GPU gpu = GPUManager.GetGPU<LRU>(forceCPU: true);
 
-		Vector.ZerosX(gpu, 4).ToArray().Should().Equal(new float[4]);
+		Vector.ZerosX(4, gpu: gpu).ToArray().Should().Equal(new float[4]);
 	}
 
 	[Fact]
@@ -40,7 +40,7 @@ public class GeneratorsKernelLoadTests
 	{
 		using global::BAVCL.GPU gpu = GPUManager.GetGPU<LRU>(forceCPU: true);
 
-		Vector.RandomX(gpu, 4, seed: 1).Length.Should().Be(4);
+		Vector.RandomX(4, seed: 1, gpu: gpu).Length.Should().Be(4);
 	}
 
 	[Fact]
@@ -49,7 +49,7 @@ public class GeneratorsKernelLoadTests
 		using global::BAVCL.GPU gpu = GPUManager.GetGPU<LRU>(forceCPU: true);
 		KernelModuleLoader.Load<float>(gpu, KernelWorkloads.Generators);
 
-		Vector.ArangeX(gpu, 0f, 4f, 1f).ToArray().Should().Equal([0f, 1f, 2f, 3f]);
+		Vector.ArangeX(0f, 4f, 1f, gpu: gpu).ToArray().Should().Equal([0f, 1f, 2f, 3f]);
 	}
 
 	[Fact]
@@ -58,7 +58,7 @@ public class GeneratorsKernelLoadTests
 		using global::BAVCL.GPU gpu = GPUManager.GetGPU<LRU>(forceCPU: true);
 		KernelModuleLoader.Load<float>(gpu, KernelWorkloads.Generators);
 
-		Action act = () => VectorInt.RandomUniformX(gpu, 4, 0, 5, seed: 1);
+		Action act = () => VectorInt.RandomUniformX(4, 0, 5, seed: 1, gpu: gpu);
 
 		act.Should().Throw<KernelNotCompiledException>()
 			.WithMessage("*scaleUniformInt*");
@@ -69,7 +69,7 @@ public class GeneratorsKernelLoadTests
 	{
 		using global::BAVCL.GPU gpu = GPUManager.GetGPU<LRU>(forceCPU: true);
 
-		Action act = () => Vector.RandomNormalX(gpu, 4, seed: 1);
+		Action act = () => Vector.RandomNormalX(4, seed: 1, gpu: gpu);
 
 		act.Should().Throw<KernelNotCompiledException>()
 			.WithMessage("*normalScale*");

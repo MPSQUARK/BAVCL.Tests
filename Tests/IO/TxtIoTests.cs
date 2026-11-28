@@ -47,7 +47,7 @@ public class TxtIoTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 	[Fact]
 	public void Vector3_RoundTrip()
 	{
-		var original = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+		var original = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 		IFormatter<Vector3> formatter = TxtFormatter.Default;
 
 		var loaded = formatter.Deserialize(Gpu, formatter.Serialize(original));
@@ -109,7 +109,7 @@ public class TxtIoTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 	[Fact]
 	public void Vector3_Serialize_DoesNotStartWithNewline()
 	{
-		var original = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+		var original = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 		IFormatter<Vector3> formatter = TxtFormatter.Default;
 
 		string text = formatter.Serialize(original);

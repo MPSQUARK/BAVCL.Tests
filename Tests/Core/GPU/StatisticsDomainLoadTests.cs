@@ -12,7 +12,7 @@ public class StatisticsDomainLoadTests
     {
         global::BAVCL.GPU gpu = GPUManager.GetGPU();
         KernelModuleLoader.Load<float>(gpu, KernelWorkloads.Default);
-        var vector = new Vector(gpu, [1f, 2f, 3f]);
+        var vector = new Vector([1f, 2f, 3f], gpu: gpu);
 
         var act = () => vector.SumX();
 
@@ -25,7 +25,7 @@ public class StatisticsDomainLoadTests
     {
         global::BAVCL.GPU gpu = GPUManager.GetGPU();
         KernelModuleLoader.Load<float>(gpu, KernelWorkloads.Default);
-        var vector = new Vector(gpu, [1f, 2f, 3f]);
+        var vector = new Vector([1f, 2f, 3f], gpu: gpu);
 
         var act = () => vector.SumX();
 
@@ -38,8 +38,8 @@ public class StatisticsDomainLoadTests
     {
         global::BAVCL.GPU gpu = GPUManager.GetGPU();
         KernelModuleLoader.Load<float>(gpu, KernelWorkloads.Default);
-        var left = new Vector(gpu, [1f, 2f, 3f]);
-        var right = new Vector(gpu, [4f, 5f, 6f]);
+        var left = new Vector([1f, 2f, 3f], gpu: gpu);
+        var right = new Vector([4f, 5f, 6f], gpu: gpu);
 
         var act = () => left.DotX(right);
 

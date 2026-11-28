@@ -4,7 +4,7 @@ namespace BAVCL.Tests.Core.VectorIntTests;
 
 public class VectorIntSliceTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 {
-    private readonly VectorInt _matrix = new(fixture.Gpu, VectorIntFactory.Matrix3x5, columns: 5);
+    private readonly VectorInt _matrix = new(VectorIntFactory.Matrix3x5, columns: 5, gpu: fixture.Gpu);
 
     [Fact]
     public void GetColumnAsArray_ReturnsColumn()

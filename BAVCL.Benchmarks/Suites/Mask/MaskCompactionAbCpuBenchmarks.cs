@@ -30,16 +30,16 @@ public class MaskCompactionAbCpuBenchmarks
 	}
 
 	[Benchmark(Baseline = true)]
-	public Vector Filter_LegacyCpu() => MaskCompactionReference.Filter(_vector, _mask, syncToGpu: false);
+	public Vector Filter_LegacyCpu() => MaskCompactionReference.Filter(_vector, _mask, upload: Upload.Defer);
 
 	[Benchmark]
-	public Vector Filter_ScanCpu() => MaskCompactionCpu.Filter(_vector, _mask, syncToGpu: false);
+	public Vector Filter_ScanCpu() => MaskCompactionCpu.Filter(_vector, _mask, upload: Upload.Defer);
 
 	[Benchmark]
 	public (Vector True, Vector False) Partition_LegacyCpu() =>
-		MaskCompactionReference.Partition(_vector, _mask, syncToGpu: false);
+		MaskCompactionReference.Partition(_vector, _mask, upload: Upload.Defer);
 
 	[Benchmark]
 	public (Vector True, Vector False) Partition_ScanCpu() =>
-		MaskCompactionCpu.Partition(_vector, _mask, syncToGpu: false);
+		MaskCompactionCpu.Partition(_vector, _mask, upload: Upload.Defer);
 }

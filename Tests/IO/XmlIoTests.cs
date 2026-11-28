@@ -37,7 +37,7 @@ public class XmlIoTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 	[Fact]
 	public void Vector3_RoundTrip_PreservesData()
 	{
-		var original = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+		var original = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 		IFormatter<Vector3> formatter = XmlFormatter.Default;
 
 		var loaded = formatter.Deserialize(Gpu, formatter.Serialize(original));

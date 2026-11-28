@@ -357,9 +357,9 @@ public class VectorIntTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Factories_ZerosOnesFillArange_ProduceExpectedValues()
     {
-        SyncValues(VectorInt.ZerosX(Gpu, 3)).Should().Equal([0, 0, 0]);
-        SyncValues(VectorInt.OnesX(Gpu, 3)).Should().Equal([1, 1, 1]);
-        SyncValues(VectorInt.FillX(Gpu, 7, 3)).Should().Equal([7, 7, 7]);
+        SyncValues(VectorInt.ZerosX(3, gpu: Gpu)).Should().Equal([0, 0, 0]);
+        SyncValues(VectorInt.OnesX(3, gpu: Gpu)).Should().Equal([1, 1, 1]);
+        SyncValues(VectorInt.FillX(7, 3, gpu: Gpu)).Should().Equal([7, 7, 7]);
     }
 
     [Fact]

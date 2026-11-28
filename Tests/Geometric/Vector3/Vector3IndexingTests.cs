@@ -9,7 +9,7 @@ public class Vector3IndexingTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void Indexer_SingleVertex_ReturnsCoordValue()
     {
-        var vec = new Vector3(Gpu, [1f, 2f, 3f]);
+        var vec = new Vector3([1f, 2f, 3f], gpu: Gpu);
 
         vec[0, Coord.x].Should().Be(1f);
         vec[0, Coord.y].Should().Be(2f);
@@ -20,13 +20,13 @@ public class Vector3IndexingTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     public void Indexer_TwoByTwoGrid_ReturnsCoordValues()
     {
         // 2x2 grid of vertices (4 vertices, 12 floats)
-        var vec = new Vector3(Gpu,
+        var vec = new Vector3(
         [
             1f, 2f, 3f,   // row 0
             4f, 5f, 6f,   // row 1
             7f, 8f, 9f,   // row 2
             10f, 11f, 12f // row 3
-        ]);
+        ], gpu: Gpu);
 
         vec[0, Coord.y].Should().Be(2f);
         vec[1, Coord.z].Should().Be(6f);
@@ -39,7 +39,7 @@ public class Vector3IndexingTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     {
         // 3x3 grid of vertices (9 vertices, 27 floats)
         var values = Enumerable.Range(1, 27).Select(i => (float)i).ToArray();
-        var vec = new Vector3(Gpu, values);
+        var vec = new Vector3(values, gpu: Gpu);
 
         vec[0, Coord.x].Should().Be(1f);
         vec[0, Coord.z].Should().Be(3f);
@@ -50,7 +50,7 @@ public class Vector3IndexingTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void GetAtSetAt_RoundTrip()
     {
-        var vec = new Vector3(Gpu, [1f, 2f, 3f]);
+        var vec = new Vector3([1f, 2f, 3f], gpu: Gpu);
 
         vec.SetAt(0, Coord.x, 99f);
         vec.GetAt(0, Coord.x).Should().Be(99f);
@@ -59,9 +59,9 @@ public class Vector3IndexingTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void SetAt_WithCpuScope_SyncsGpu()
     {
-        var vec = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+        var vec = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 
-        using (var scope = vec.CpuScopeAndSync())
+        using (var scope = vec.CpuScope(Upload.Now))
         {
             EditableView<float> view = scope.View;
             view[5] = 99f;

@@ -15,8 +15,8 @@ public class Vector3GeometryBenchmarks
 		_gpu = GPUManager.Default;
 		int length = N * 3;
 		var values = Enumerable.Range(0, length).Select(i => (float)i).ToArray();
-		_a = new Vector3(_gpu, values, cache: true);
-		_b = new Vector3(_gpu, values.Select(v => v + 1f).ToArray(), cache: true);
+		_a = new Vector3(values, upload: Upload.Now, gpu: _gpu);
+		_b = new Vector3(values.Select(v => v + 1f).ToArray(), upload: Upload.Now, gpu: _gpu);
 	}
 
 	[Benchmark] public Vector3 CrossX() => Vector3.CrossX(_a, _b);

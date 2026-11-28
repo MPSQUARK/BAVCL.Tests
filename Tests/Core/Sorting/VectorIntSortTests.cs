@@ -67,7 +67,7 @@ public class VectorIntSortTests(GpuTestFixture fixture) : GpuTestBase(fixture)
     [Fact]
     public void SortIP_Empty_IsNoOp()
     {
-        var vector = CreateVectorInt([], cache: false);
+        var vector = CreateVectorInt([], upload: Upload.Defer);
 
         vector.SortAscIP();
 

@@ -35,8 +35,8 @@ public class AllXBenchmark
 			intData[i] = rng.Next(1, 100);
 		}
 
-		_vector = new Vector(Gpu, floatData, cache: true);
-		_intVector = new VectorInt(Gpu, intData, cache: true);
+		_vector = new Vector(floatData, upload: Upload.Now, gpu: Gpu);
+		_intVector = new VectorInt(intData, upload: Upload.Now, gpu: Gpu);
 	}
 
 	[Benchmark(Baseline = true)]

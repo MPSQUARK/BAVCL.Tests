@@ -38,7 +38,7 @@ public class CsvIoTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 	[Fact]
 	public void Vector3_RoundTrip()
 	{
-		var original = new Vector3(Gpu, [1f, 2f, 3f, 4f, 5f, 6f]);
+		var original = new Vector3([1f, 2f, 3f, 4f, 5f, 6f], gpu: Gpu);
 		IFormatter<Vector3> formatter = CsvFormatter.Default;
 
 		string csv = formatter.Serialize(original);
@@ -156,7 +156,7 @@ public class CsvIoTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 	[Fact]
 	public void Vector_Empty_RoundTrips()
 	{
-		var original = CreateVector([], columns: 0, cache: false);
+		var original = CreateVector([], columns: 0, upload: Upload.Defer);
 		IFormatter<Vector> formatter = CsvFormatter.Default;
 
 		var loaded = formatter.Deserialize(Gpu, formatter.Serialize(original));

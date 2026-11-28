@@ -15,7 +15,7 @@ public class VectorCreationBenchmarks
 		_data = Enumerable.Range(0, N).Select(i => (float)i).ToArray();
 	}
 
-	[Benchmark] public Vector CreateCached() => new(_gpu, _data, cache: true);
-	[Benchmark] public Vector CreateNonCached() => new(_gpu, _data, cache: false);
-	[Benchmark] public Vector Zeros() => Vector.ZerosX(_gpu, N);
+	[Benchmark] public Vector CreateCached() => new(_data, upload: Upload.Now, gpu: _gpu);
+	[Benchmark] public Vector CreateNonCached() => new(_data, upload: Upload.Defer, gpu: _gpu);
+	[Benchmark] public Vector Zeros() => Vector.ZerosX(N, gpu: _gpu);
 }

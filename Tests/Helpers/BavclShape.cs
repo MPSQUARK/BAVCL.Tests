@@ -6,10 +6,10 @@ namespace BAVCL.Tests.Helpers;
 /// </summary>
 public static class BavclShape
 {
-    public static Vector Create(GPU gpu, int[] numpyShape, float[] data, bool cache = true)
+    public static Vector Create(GPU gpu, int[] numpyShape, float[] data, Upload upload = Upload.Now)
     {
         int columns = NumpyColumns(numpyShape);
-        return new Vector(gpu, data, columns, cache);
+        return new Vector(data, columns, upload, gpu);
     }
 
     public static int NumpyColumns(int[] numpyShape) =>

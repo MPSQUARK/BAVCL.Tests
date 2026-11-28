@@ -14,7 +14,7 @@ public class StatsReadBenchmarks
 	public void Setup()
 	{
 		float[] data = Enumerable.Range(0, N).Select(i => (float)i).ToArray();
-		_vector = new Vector(GPUManager.Default, data, cache: true);
+		_vector = new Vector(data, upload: Upload.Now);
 		_vector.Residence = Residence.Gpu;
 	}
 

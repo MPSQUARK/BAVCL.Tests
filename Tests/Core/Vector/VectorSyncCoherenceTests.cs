@@ -49,7 +49,7 @@ public class VectorSyncCoherenceTests(GpuTestFixture fixture) : GpuTestBase(fixt
     public void UpdateCache_LruResizeViaCpuAuthority_ReallocatesGpuBuffer()
     {
         using global::BAVCL.GPU lruGpu = GPUManager.GetGPU<BAVCL.Core.LRU>();
-        var vector = new Vector(lruGpu, [1f, 2f, 3f]);
+        var vector = new Vector([1f, 2f, 3f], gpu: lruGpu);
         vector.ID.Should().NotBe(0u);
 
         float[] expanded = [10f, 20f, 30f, 40f];

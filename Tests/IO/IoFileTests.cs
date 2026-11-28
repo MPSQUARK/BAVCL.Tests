@@ -40,7 +40,7 @@ public class IoFileTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 		string dir = TempFileHelper.CreateTempDirectory();
 		try
 		{
-			var vec3 = new Vector3(Gpu, [1f, 0f, 0f, 0f, 1f, 0f]);
+			var vec3 = new Vector3([1f, 0f, 0f, 0f, 1f, 0f], gpu: Gpu);
 			var mask = CreateMask([true, true, false, false], columns: 2);
 
 			IO.Serialize<Vector3, JsonFormatter>(vec3, "v3", dir);
@@ -87,7 +87,7 @@ public class IoFileTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 		string dir = TempFileHelper.CreateTempDirectory();
 		try
 		{
-			var vec3 = new Vector3(Gpu, [1f, 0f, 0f, 0f, 1f, 0f]);
+			var vec3 = new Vector3([1f, 0f, 0f, 0f, 1f, 0f], gpu: Gpu);
 			var mask = CreateMask([true, true, false, false], columns: 2);
 
 			IO.Serialize<Vector3, CsvFormatter>(vec3, "v3", dir);
@@ -116,7 +116,7 @@ public class IoFileTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 		string dir = TempFileHelper.CreateTempDirectory();
 		try
 		{
-			var vec3 = new Vector3(Gpu, [1f, 2f, 3f]);
+			var vec3 = new Vector3([1f, 2f, 3f], gpu: Gpu);
 			var mask = CreateMask([true, false, true], columns: 0);
 
 			IO.Serialize<Vector3, TxtFormatter>(vec3, "v3", dir);
@@ -138,7 +138,7 @@ public class IoFileTests(GpuTestFixture fixture) : GpuTestBase(fixture)
 		string dir = TempFileHelper.CreateTempDirectory();
 		try
 		{
-			var vec3 = new Vector3(Gpu, [1f, 0f, 0f, 0f, 1f, 0f]);
+			var vec3 = new Vector3([1f, 0f, 0f, 0f, 1f, 0f], gpu: Gpu);
 			var mask = CreateMask([true, true, false, false], columns: 2);
 
 			IO.Serialize<Vector3, XmlFormatter>(vec3, "v3", dir);

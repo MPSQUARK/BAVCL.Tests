@@ -10,7 +10,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[InlineData(7)]
 	public void Zeros_ReturnsZeroFilledVectorOfRequestedLength(int length)
 	{
-		Vector vector = Vector.Zeros(Gpu, length);
+		Vector vector = Vector.Zeros(length, gpu: Gpu);
 
 		vector.Length.Should().Be(length);
 		vector.ToArray().Should().Equal(new float[length]);
@@ -19,7 +19,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Zeros_KeepsColumns()
 	{
-		Vector vector = Vector.Zeros(Gpu, 6, columns: 3);
+		Vector vector = Vector.Zeros(6, columns: 3, gpu: Gpu);
 
 		vector.Columns.Should().Be(3);
 		vector.Length.Should().Be(6);
@@ -28,7 +28,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Zeros_NegativeLength_Throws()
 	{
-		Action act = () => Vector.Zeros(Gpu, -1);
+		Action act = () => Vector.Zeros(-1, gpu: Gpu);
 
 		act.Should().Throw<ArgumentOutOfRangeException>();
 	}
@@ -37,7 +37,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[InlineData(5)]
 	public void Ones_ReturnsOneFilledVectorOfRequestedLength(int length)
 	{
-		Vector vector = Vector.Ones(Gpu, length);
+		Vector vector = Vector.Ones(length, gpu: Gpu);
 
 		vector.ToArray().Should().Equal(Enumerable.Repeat(1f, length).ToArray());
 	}
@@ -45,7 +45,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Fill_ReturnsConstantAndKeepsColumns()
 	{
-		Vector vector = Vector.Fill(Gpu, 3.5f, 6, columns: 2);
+		Vector vector = Vector.Fill(3.5f, 6, columns: 2, gpu: Gpu);
 
 		vector.Columns.Should().Be(2);
 		vector.ToArray().Should().Equal(Enumerable.Repeat(3.5f, 6).ToArray());
@@ -54,7 +54,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Fill_CacheFalse_StaysOnCpu()
 	{
-		Vector vector = Vector.Fill(Gpu, 2f, 4, cache: false);
+		Vector vector = Vector.Fill(2f, 4, upload: Upload.Defer, gpu: Gpu);
 
 		vector.Residence.Should().Be(Residence.Cpu);
 		vector.ToArray().Should().Equal([2f, 2f, 2f, 2f]);
@@ -63,7 +63,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Fill_DefaultCache_IsSyncedToGpu()
 	{
-		Vector vector = Vector.Fill(Gpu, 2f, 4);
+		Vector vector = Vector.Fill(2f, 4, gpu: Gpu);
 
 		vector.Residence.Should().Be(Residence.InSync);
 	}
@@ -71,8 +71,8 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Vector3Zeros_And_Fill_UseFloatLength()
 	{
-		var zeros = BAVCL.Geometric.Vector3.Zeros(Gpu, 6);
-		var filled = BAVCL.Geometric.Vector3.Fill(Gpu, 1.5f, 6);
+		var zeros = BAVCL.Geometric.Vector3.Zeros(6, gpu: Gpu);
+		var filled = BAVCL.Geometric.Vector3.Fill(1.5f, 6, gpu: Gpu);
 
 		zeros.Length.Should().Be(6);
 		zeros.ToArray().Should().Equal(new float[6]);
@@ -83,8 +83,8 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[InlineData(4)]
 	public void VectorIntZeros_And_Ones_ReturnRequestedLength(int length)
 	{
-		VectorInt zeros = VectorInt.Zeros(Gpu, length);
-		VectorInt ones = VectorInt.Ones(Gpu, length);
+		VectorInt zeros = VectorInt.Zeros(length, gpu: Gpu);
+		VectorInt ones = VectorInt.Ones(length, gpu: Gpu);
 
 		zeros.ToArray().Should().Equal(new int[length]);
 		ones.ToArray().Should().Equal(Enumerable.Repeat(1, length).ToArray());
@@ -93,7 +93,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void VectorIntFill_KeepsColumnsAndValue()
 	{
-		VectorInt vector = VectorInt.Fill(Gpu, 9, 6, columns: 3);
+		VectorInt vector = VectorInt.Fill(9, 6, columns: 3, gpu: Gpu);
 
 		vector.Columns.Should().Be(3);
 		vector.ToArray().Should().Equal(Enumerable.Repeat(9, 6).ToArray());
@@ -102,7 +102,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void VectorIntFill_CacheFalse_StaysOnCpu()
 	{
-		VectorInt vector = VectorInt.Fill(Gpu, 9, 3, cache: false);
+		VectorInt vector = VectorInt.Fill(9, 3, upload: Upload.Defer, gpu: Gpu);
 
 		vector.Residence.Should().Be(Residence.Cpu);
 	}
@@ -110,7 +110,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Arange_CacheFalse_StaysOnCpuWithHalfOpenValues()
 	{
-		Vector vector = Vector.Arange(Gpu, 0f, 6f, 2f, cache: false);
+		Vector vector = Vector.Arange(0f, 6f, 2f, upload: Upload.Defer, gpu: Gpu);
 
 		vector.Residence.Should().Be(Residence.Cpu);
 		vector.ToArray().Should().Equal([0f, 2f, 4f]);
@@ -119,7 +119,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Linspace_KeepsColumns()
 	{
-		Vector vector = Vector.Linspace(Gpu, 0f, 1f, 4, columns: 2);
+		Vector vector = Vector.Linspace(0f, 1f, 4, columns: 2, gpu: Gpu);
 
 		vector.Columns.Should().Be(2);
 		vector.ToArray().ShouldBeCloseTo([0f, 1f / 3f, 2f / 3f, 1f]);
@@ -128,7 +128,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void VectorIntArange_IsHalfOpenAndCpuComputed()
 	{
-		VectorInt vector = VectorInt.Arange(Gpu, 0, 10, 3);
+		VectorInt vector = VectorInt.Arange(0, 10, 3, gpu: Gpu);
 
 		vector.ToArray().Should().Equal([0, 3, 6, 9]);
 	}
@@ -136,7 +136,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void VectorIntLinspace_IncludesEndpoint()
 	{
-		VectorInt vector = VectorInt.Linspace(Gpu, 0, 10, 4);
+		VectorInt vector = VectorInt.Linspace(0, 10, 4, gpu: Gpu);
 
 		vector.ToArray().Should().Equal([0, 3, 6, 10]);
 	}
@@ -144,7 +144,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Vector_ZerosIP_KeepsLengthAndColumnsAndSyncs()
 	{
-		Vector vector = new(Gpu, [1f, 2f, 3f, 4f, 5f, 6f], columns: 3);
+		Vector vector = new([1f, 2f, 3f, 4f, 5f, 6f], columns: 3, gpu: Gpu);
 
 		vector.ZerosIP();
 
@@ -157,8 +157,8 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Vector_OnesIP_And_FillIP_ReplaceValuesKeepShape()
 	{
-		Vector ones = new(Gpu, [1f, 2f, 3f, 4f], columns: 2);
-		Vector filled = new(Gpu, [1f, 2f, 3f, 4f], columns: 2);
+		Vector ones = new([1f, 2f, 3f, 4f], columns: 2, gpu: Gpu);
+		Vector filled = new([1f, 2f, 3f, 4f], columns: 2, gpu: Gpu);
 
 		ones.OnesIP();
 		filled.FillIP(-2.5f);
@@ -171,9 +171,9 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Vector_ZerosIP_SyncFalse_LeavesCpuResidence()
 	{
-		Vector vector = new(Gpu, [1f, 2f, 3f]);
+		Vector vector = new([1f, 2f, 3f], gpu: Gpu);
 
-		FactoriesCore.ZerosInPlace(vector, sync: false);
+		FactoriesCore.ZerosInPlace(vector, Upload.Defer);
 
 		vector.Residence.Should().Be(Residence.Cpu);
 		vector.ToArray().Should().Equal([0f, 0f, 0f]);
@@ -182,7 +182,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Vector_InPlace_EmptyVector_Throws()
 	{
-		Vector vector = new(Gpu, Array.Empty<float>(), columns: 2, cache: false);
+		Vector vector = new(Array.Empty<float>(), columns: 2, upload: Upload.Defer, gpu: Gpu);
 
 		Action act = () => vector.FillIP(7f);
 
@@ -194,20 +194,20 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	{
 		Action[] factories =
 		[
-			() => Vector.Zeros(Gpu, 0),
-			() => Vector.Ones(Gpu, 0),
-			() => Vector.Fill(Gpu, 1f, 0),
-			() => Vector.Random(Gpu, 0),
-			() => Vector.RandomUniform(Gpu, 0, 0f, 1f),
-			() => Vector.RandomNormal(Gpu, 0),
-			() => Vector.Linspace(Gpu, 0f, 1f, 0),
-			() => Vector.Arange(Gpu, 3f, 3f, 1f),
-			() => VectorInt.Zeros(Gpu, 0),
-			() => VectorInt.Ones(Gpu, 0),
-			() => VectorInt.Fill(Gpu, 1, 0),
-			() => VectorInt.Arange(Gpu, 2, 2, 1),
-			() => VectorInt.Linspace(Gpu, 0, 1, 0),
-			() => VectorInt.RandomUniform(Gpu, 0, 0, 5),
+			() => Vector.Zeros(0, gpu: Gpu),
+			() => Vector.Ones(0, gpu: Gpu),
+			() => Vector.Fill(1f, 0, gpu: Gpu),
+			() => Vector.Random(0, gpu: Gpu),
+			() => Vector.RandomUniform(0, 0f, 1f, gpu: Gpu),
+			() => Vector.RandomNormal(0, gpu: Gpu),
+			() => Vector.Linspace(0f, 1f, 0, gpu: Gpu),
+			() => Vector.Arange(3f, 3f, 1f, gpu: Gpu),
+			() => VectorInt.Zeros(0, gpu: Gpu),
+			() => VectorInt.Ones(0, gpu: Gpu),
+			() => VectorInt.Fill(1, 0, gpu: Gpu),
+			() => VectorInt.Arange(2, 2, 1, gpu: Gpu),
+			() => VectorInt.Linspace(0, 1, 0, gpu: Gpu),
+			() => VectorInt.RandomUniform(0, 0, 5, gpu: Gpu),
 		];
 
 		foreach (Action factory in factories)
@@ -217,7 +217,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void VectorInt_InPlace_KeepsLengthAndColumns()
 	{
-		VectorInt vector = new(Gpu, [1, 2, 3, 4], columns: 2);
+		VectorInt vector = new([1, 2, 3, 4], columns: 2, gpu: Gpu);
 
 		vector.ZerosIP();
 		VectorInt ones = vector.OnesIP();
@@ -231,8 +231,8 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Vector_Uniform_SameSeed_ProducesSameValues()
 	{
-		Vector first = Vector.RandomUniform(Gpu, 256, -2f, 3f, seed: 1234);
-		Vector second = Vector.RandomUniform(Gpu, 256, -2f, 3f, seed: 1234);
+		Vector first = Vector.RandomUniform(256, -2f, 3f, seed: 1234, gpu: Gpu);
+		Vector second = Vector.RandomUniform(256, -2f, 3f, seed: 1234, gpu: Gpu);
 
 		first.ToArray().Should().Equal(second.ToArray());
 	}
@@ -240,7 +240,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Vector_Uniform_ValuesAreWithinHalfOpenBounds()
 	{
-		float[] values = Vector.RandomUniform(Gpu, 200_000, 0f, 1f, seed: 3).ToArray();
+		float[] values = Vector.RandomUniform(200_000, 0f, 1f, seed: 3, gpu: Gpu).ToArray();
 
 		values.Should().OnlyContain(value => value >= 0f && value < 1f);
 	}
@@ -248,7 +248,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Vector_Uniform_Unseeded_HasRequestedShape()
 	{
-		Vector vector = Vector.RandomUniform(Gpu, 10, 0f, 1f, columns: 2);
+		Vector vector = Vector.RandomUniform(10, 0f, 1f, columns: 2, gpu: Gpu);
 
 		vector.Length.Should().Be(10);
 		vector.Columns.Should().Be(2);
@@ -260,7 +260,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[InlineData(3f, 2f)]
 	public void Vector_Uniform_RejectsNonIncreasingBounds(float minimum, float maximum)
 	{
-		Action act = () => Vector.RandomUniform(Gpu, 4, minimum, maximum, seed: 1);
+		Action act = () => Vector.RandomUniform(4, minimum, maximum, seed: 1, gpu: Gpu);
 
 		act.Should().Throw<ArgumentOutOfRangeException>();
 	}
@@ -268,7 +268,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Vector_Uniform_NegativeLength_Throws()
 	{
-		Action act = () => Vector.RandomUniform(Gpu, -1, 0f, 1f, seed: 1);
+		Action act = () => Vector.RandomUniform(-1, 0f, 1f, seed: 1, gpu: Gpu);
 
 		act.Should().Throw<ArgumentOutOfRangeException>();
 	}
@@ -276,8 +276,8 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void VectorInt_Uniform_SameSeed_ProducesSameValuesWithinBounds()
 	{
-		VectorInt first = VectorInt.RandomUniform(Gpu, 256, -4, 7, seed: 1234);
-		VectorInt second = VectorInt.RandomUniform(Gpu, 256, -4, 7, seed: 1234);
+		VectorInt first = VectorInt.RandomUniform(256, -4, 7, seed: 1234, gpu: Gpu);
+		VectorInt second = VectorInt.RandomUniform(256, -4, 7, seed: 1234, gpu: Gpu);
 
 		first.ToArray().Should().Equal(second.ToArray());
 		first.ToArray().Should().OnlyContain(value => value >= -4 && value < 7);
@@ -286,7 +286,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void VectorInt_Uniform_CoversEveryValueInExclusiveRange()
 	{
-		int[] values = VectorInt.RandomUniform(Gpu, 1_000, 0, 3, seed: 5).ToArray();
+		int[] values = VectorInt.RandomUniform(1_000, 0, 3, seed: 5, gpu: Gpu).ToArray();
 
 		values.Distinct().Should().BeEquivalentTo([0, 1, 2]);
 	}
@@ -294,7 +294,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void VectorInt_Uniform_Unseeded_HasRequestedShape()
 	{
-		VectorInt vector = VectorInt.RandomUniform(Gpu, 10, 2, 9, columns: 5);
+		VectorInt vector = VectorInt.RandomUniform(10, 2, 9, columns: 5, gpu: Gpu);
 
 		vector.Length.Should().Be(10);
 		vector.Columns.Should().Be(5);
@@ -306,7 +306,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[InlineData(3, 2)]
 	public void VectorInt_Uniform_RejectsNonIncreasingBounds(int minimum, int maximum)
 	{
-		Action act = () => VectorInt.RandomUniform(Gpu, 4, minimum, maximum, seed: 1);
+		Action act = () => VectorInt.RandomUniform(4, minimum, maximum, seed: 1, gpu: Gpu);
 
 		act.Should().Throw<ArgumentOutOfRangeException>();
 	}
@@ -314,25 +314,25 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void Random_IsHalfOpenAndSeeded()
 	{
-		float[] first = Vector.Random(Gpu, 1_000, seed: 3).ToArray();
+		float[] first = Vector.Random(1_000, seed: 3, gpu: Gpu).ToArray();
 
-		first.Should().Equal(Vector.Random(Gpu, 1_000, seed: 3).ToArray());
+		first.Should().Equal(Vector.Random(1_000, seed: 3, gpu: Gpu).ToArray());
 		first.Should().OnlyContain(value => value >= 0f && value < 1f);
 	}
 
 	[Fact]
 	public void RandomNormal_SeededIsDeterministicForOddLength()
 	{
-		float[] first = Vector.RandomNormal(Gpu, 7, 1f, 2f, seed: 4).ToArray();
+		float[] first = Vector.RandomNormal(7, 1f, 2f, seed: 4, gpu: Gpu).ToArray();
 
 		first.Should().HaveCount(7);
-		first.Should().Equal(Vector.RandomNormal(Gpu, 7, 1f, 2f, seed: 4).ToArray());
+		first.Should().Equal(Vector.RandomNormal(7, 1f, 2f, seed: 4, gpu: Gpu).ToArray());
 	}
 
 	[Fact]
 	public void RandomNormal_MomentsMatchParameters()
 	{
-		float[] values = Vector.RandomNormal(Gpu, 200_000, 3f, 2f, seed: 7).ToArray();
+		float[] values = Vector.RandomNormal(200_000, 3f, 2f, seed: 7, gpu: Gpu).ToArray();
 		double mean = values.Average();
 		double stdDev = Math.Sqrt(values.Sum(value => (value - mean) * (value - mean)) / values.Length);
 
@@ -343,13 +343,13 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[Fact]
 	public void RandomNormal_ZeroStdDevIsConstantMean()
 	{
-		Vector.RandomNormal(Gpu, 5, 4f, 0f, seed: 1).ToArray().Should().Equal(Enumerable.Repeat(4f, 5).ToArray());
+		Vector.RandomNormal(5, 4f, 0f, seed: 1, gpu: Gpu).ToArray().Should().Equal(Enumerable.Repeat(4f, 5).ToArray());
 	}
 
 	[Fact]
 	public void RandomNormal_NegativeStdDev_Throws()
 	{
-		Action act = () => Vector.RandomNormal(Gpu, 4, 0f, -1f, seed: 1);
+		Action act = () => Vector.RandomNormal(4, 0f, -1f, seed: 1, gpu: Gpu);
 
 		act.Should().Throw<ArgumentOutOfRangeException>();
 	}
@@ -361,7 +361,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[InlineData(0f, float.PositiveInfinity)]
 	public void RandomUniform_NonFiniteOrNaNBound_Throws(float low, float high)
 	{
-		Action act = () => Vector.RandomUniform(Gpu, 4, low, high, seed: 1);
+		Action act = () => Vector.RandomUniform(4, low, high, seed: 1, gpu: Gpu);
 
 		act.Should().Throw<ArgumentOutOfRangeException>();
 	}
@@ -371,7 +371,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[InlineData(0f, float.PositiveInfinity)]
 	public void RandomNormal_NonFiniteMeanOrStdDev_Throws(float mean, float stdDev)
 	{
-		Action act = () => Vector.RandomNormal(Gpu, 4, mean, stdDev, seed: 1);
+		Action act = () => Vector.RandomNormal(4, mean, stdDev, seed: 1, gpu: Gpu);
 
 		act.Should().Throw<ArgumentOutOfRangeException>();
 	}
@@ -383,7 +383,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[InlineData(0f, float.PositiveInfinity, 3)]
 	public void Linspace_NonFiniteBound_Throws(float start, float end, int steps)
 	{
-		Action act = () => Vector.Linspace(Gpu, start, end, steps);
+		Action act = () => Vector.Linspace(start, end, steps, gpu: Gpu);
 
 		act.Should().Throw<ArgumentOutOfRangeException>();
 	}
@@ -395,7 +395,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	[InlineData(0f, 1f, float.PositiveInfinity)]
 	public void Arange_NonFiniteArgument_Throws(float start, float end, float interval)
 	{
-		Action act = () => Vector.Arange(Gpu, start, end, interval);
+		Action act = () => Vector.Arange(start, end, interval, gpu: Gpu);
 
 		act.Should().Throw<ArgumentOutOfRangeException>();
 	}
@@ -405,7 +405,7 @@ public class GeneratorsCpuFactoryTests(GpuTestFixture fixture) : GpuTestBase(fix
 	{
 		float high = MathF.BitIncrement(1f);
 
-		float[] values = Vector.RandomUniform(Gpu, 10_000, 1f, high, seed: 3).ToArray();
+		float[] values = Vector.RandomUniform(10_000, 1f, high, seed: 3, gpu: Gpu).ToArray();
 
 		values.Should().OnlyContain(value => value >= 1f && value < high);
 	}
