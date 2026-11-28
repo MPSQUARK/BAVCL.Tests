@@ -30,12 +30,6 @@ internal static class Program
 			return;
 		}
 
-		if (args.Contains("--mask-compaction-ab-report"))
-		{
-			MaskCompactionAbGateReport.WriteReport();
-			return;
-		}
-
 		string scope = BenchmarkConfig.DeriveScopeFromArgs(args);
 		var (reportPath, runId, timestamp, suite, category) = BenchmarkConfig.CreateRunReportPath(scope);
 		string machine = Environment.MachineName;
