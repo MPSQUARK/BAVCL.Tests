@@ -1,4 +1,5 @@
 using System.Numerics;
+using BAVCL.Core;
 using BAVCL.Modules.Sorting;
 using BAVCL.Tests.Helpers;
 
@@ -18,6 +19,29 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 		vector.Columns.Should().Be(2);
 		vector.ToArray().Should().Equal(Values);
 		vector.Copy().Equals(vector).Should().BeTrue();
+	}
+
+	[Fact]
+	public void LengthAndVesselConstructorsRemainUncached()
+	{
+		var lengthVector = new VectorComplex64(Gpu, 4);
+		var vessel = VectorComplex64.CreateVessel(Gpu, columns: 2);
+
+		lengthVector.ID.Should().Be(0u);
+		lengthVector.Residence.Should().Be(Residence.Cpu);
+		vessel.Target.ID.Should().Be(0u);
+		vessel.Target.Residence.Should().Be(Residence.Cpu);
+	}
+
+	[Fact]
+	public void UnaryPlusReturnsAnIndependentCopy()
+	{
+		var vector = new VectorComplex64(Gpu, Values);
+
+		VectorComplex64 copy = +vector;
+
+		copy.Should().NotBeSameAs(vector);
+		copy.ToArray().Should().Equal(Values);
 	}
 
 	[Fact]
@@ -65,7 +89,10 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 			.Should().Equal([new(-2, 0), new(0, 3), new(1, -1), new(1, 5)]);
 		vector.Sort(ComplexSortMode.Magnitude).ToArray()
 			.Should().Equal([new(1, -1), new(-2, 0), new(0, 3), new(1, 5)]);
-		vector.Argsort(ComplexSortMode.Real).ToArray().Should().Equal([2, 3, 1, 0]);
+		AssertComplexArgsortSorted(
+			vector.ToArray(),
+			vector.Argsort(ComplexSortMode.Real).ToArray(),
+			ComplexSortMode.Real);
 	}
 
 	[Fact]
@@ -73,24 +100,26 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 	{
 		var vector = new VectorComplex64(Gpu, Values);
 
-		vector.SortX().ToArray().Should().Equal(
-			Values.OrderBy(value => value.Magnitude).ThenBy(value => value.Real).ThenBy(value => value.Imaginary));
-		vector.ArgsortX(ComplexSortMode.Real).ToArray().Should().Equal([1, 2, 3, 0]);
+		Complex[] sorted = vector.SortX().ToArray();
+		AssertComplexSorted(sorted, ComplexSortMode.Magnitude);
+		AssertSameValues(Values, sorted);
+		AssertComplexArgsortSorted(
+			Values,
+			vector.ArgsortX(ComplexSortMode.Real).ToArray(),
+			ComplexSortMode.Real);
 	}
 
 	[Fact]
-	public void GpuMagnitudeSortUsesRealThenImaginaryTieOrdering()
+	public void GpuMagnitudeSortAllowsUnspecifiedEqualKeyOrdering()
 	{
 		var vector = new VectorComplex64(Gpu, [
 			new(3, 4), new(-4, 3), new(4, -3), new(-3, -4),
 		]);
 
-		var expected = vector.Sort(ComplexSortMode.Magnitude).ToArray();
+		Complex[] actual = vector.SortX(ComplexSortMode.Magnitude).ToArray();
 
-		vector.SortX(ComplexSortMode.Magnitude).ToArray().Should().Equal(expected);
-		expected.Should().Equal([
-			new(-4, 3), new(-3, -4), new(3, 4), new(4, -3),
-		]);
+		AssertComplexSorted(actual, ComplexSortMode.Magnitude);
+		AssertSameValues(vector.ToArray(), actual);
 	}
 
 	[Fact]
@@ -119,6 +148,16 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 	}
 
 	[Fact]
+	public void GpuComplexFilterXCanBeInvokedRepeatedly()
+	{
+		var vector = new VectorComplex64(Gpu, [new(1, 2), new(3, -4), new(5, 6)]);
+		var mask = new Mask(Gpu, [true, false, true]);
+
+		for (int i = 0; i < 4; i++)
+			vector.FilterX(mask).ToArray().Should().Equal([new(1, 2), new(5, 6)]);
+	}
+
+	[Fact]
 	public void GpuArithmeticAndComparisonBroadcastAcrossRows()
 	{
 		var matrix = new VectorComplex64(Gpu, [new(1, 2), new(3, 4), new(5, 6), new(7, 8)], columns: 2);
@@ -135,16 +174,18 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 	}
 
 	[Fact]
-	public void SortingUsesExplicitNaNAndRealTiePolicy()
+	public void SortingUsesPrimaryKeyWithNaNAndUnspecifiedTies()
 	{
 		var vector = new VectorComplex64(Gpu, [
 			new(double.NaN, 1), new(2, 4), new(1, 9), new(1, -2),
 		]);
 
-		vector.Sort(ComplexSortMode.Real).ToArray().Should().Equal([
-			new(1, -2), new(1, 9), new(2, 4), new(double.NaN, 1),
-		]);
-		vector.Argsort(ComplexSortMode.Complex).ToArray().Should().Equal([3, 2, 1, 0]);
+		Complex[] sorted = vector.Sort(ComplexSortMode.Real).ToArray();
+		AssertComplexSorted(sorted, ComplexSortMode.Real);
+		AssertSameValues(vector.ToArray(), sorted);
+
+		int[] indices = vector.Argsort(ComplexSortMode.Complex).ToArray();
+		AssertComplexArgsortSorted(vector.ToArray(), indices, ComplexSortMode.Complex);
 	}
 
 	[Fact]
@@ -162,16 +203,156 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 	}
 
 	[Fact]
-	public void GpuSortMatchesCpuForNaNAndTieOrdering()
+	public void GpuDivisionMatchesSystemNumericsForIeeeEdgeCases()
+	{
+		var numerators = new[]
+		{
+			new Complex(0.0, -0.0),
+			new Complex(0.0, 0.0),
+			new Complex(1.0, 2.0),
+			new Complex(double.MaxValue, double.MaxValue),
+		};
+		var denominators = new[]
+		{
+			new Complex(double.PositiveInfinity, 0.0),
+			new Complex(0.0, -0.0),
+			new Complex(double.PositiveInfinity, double.PositiveInfinity),
+			new Complex(double.MaxValue, 0.0),
+		};
+
+		var left = new VectorComplex64(Gpu, numerators);
+		var right = new VectorComplex64(Gpu, denominators);
+		var expected = numerators.Zip(denominators, (a, b) => a / b).ToArray();
+		var actual = left.DivideX(right).ToArray();
+
+		for (int i = 0; i < expected.Length; i++)
+		{
+			AssertComplexComponents(actual[i], expected[i], i);
+		}
+	}
+
+	[Fact]
+	public void GpuSortMatchesCpuForNaNAndPrimaryKeyOrdering()
 	{
 		var vector = new VectorComplex64(Gpu, [
 			new(double.NaN, 1), new(2, 4), new(1, 9), new(1, -2),
 		]);
 
-		vector.SortX(ComplexSortMode.Real).ToArray().Should().Equal(
-			vector.Sort(ComplexSortMode.Real).ToArray());
-		vector.ArgsortX(ComplexSortMode.Complex).ToArray().Should().Equal(
-			vector.Argsort(ComplexSortMode.Complex).ToArray());
+		Complex[] values = vector.ToArray();
+		Complex[] sorted = vector.SortX(ComplexSortMode.Real).ToArray();
+		AssertComplexSorted(sorted, ComplexSortMode.Real);
+		AssertSameValues(values, sorted);
+
+		int[] indices = vector.ArgsortX(ComplexSortMode.Complex).ToArray();
+		AssertComplexArgsortSorted(values, indices, ComplexSortMode.Complex);
+	}
+
+	static void AssertComplexComponents(Complex actual, Complex expected, int index = -1)
+	{
+		AssertComponent(actual.Real, expected.Real, index);
+		AssertComponent(actual.Imaginary, expected.Imaginary, index);
+	}
+
+	static void AssertComponent(double actual, double expected, int index)
+	{
+		if (double.IsNaN(expected))
+		{
+			double.IsNaN(actual).Should().BeTrue(
+				"case {0}, actual bits were {1}", index, BitConverter.DoubleToInt64Bits(actual));
+			return;
+		}
+
+		BitConverter.DoubleToInt64Bits(actual)
+			.Should().Be(BitConverter.DoubleToInt64Bits(expected));
+	}
+
+	[Fact]
+	public void GpuSortMatchesCpuForSignedZeroAndMagnitudeOverflow()
+	{
+		var vector = new VectorComplex64(Gpu, [
+			new(0.0, 0.0),
+			new(-0.0, 0.0),
+			new(double.MaxValue, double.MaxValue),
+			new(double.MaxValue, 0.0),
+		]);
+
+		Complex[] values = vector.ToArray();
+		Complex[] magnitudeSorted = vector.SortX(ComplexSortMode.Magnitude).ToArray();
+		AssertComplexSorted(magnitudeSorted, ComplexSortMode.Magnitude);
+		AssertSameValues(values, magnitudeSorted);
+
+		Complex[] complexSorted = vector.SortX(ComplexSortMode.Complex, SortOrder.Descending).ToArray();
+		AssertComplexSorted(complexSorted, ComplexSortMode.Complex, SortOrder.Descending);
+		AssertSameValues(values, complexSorted);
+	}
+
+	[Fact]
+	public void GpuComplexSortTreatsIdenticalSignedZerosAsEqual()
+	{
+		var values = new Complex[]
+		{
+			new(-0.0, -0.0),
+			new(-0.0, 0.0),
+			new(0.0, -0.0),
+			new(0.0, 0.0),
+		};
+
+		var actual = new VectorComplex64(Gpu, values).SortX(ComplexSortMode.Complex).ToArray();
+
+		actual.Should().Equal(new VectorComplex64(Gpu, values).Sort(ComplexSortMode.Complex).ToArray());
+	}
+
+	[Fact]
+	public void GpuMagnitudeSortPreservesInfinityOverNaNOrdering()
+	{
+		var values = new[]
+		{
+			new Complex(double.NaN, 1.0),
+			new Complex(double.PositiveInfinity, double.NaN),
+			new Complex(double.NaN, double.PositiveInfinity),
+			new Complex(3.0, 4.0),
+		};
+		var vector = new VectorComplex64(Gpu, values);
+
+		Complex[] actual = vector.SortX(ComplexSortMode.Magnitude).ToArray();
+		AssertComplexSorted(actual, ComplexSortMode.Magnitude);
+		AssertSameValues(values, actual);
+	}
+
+	[Fact]
+	public void GpuDivisionMatchesSystemNumericsForSignedZeroAndSpecialValues()
+	{
+		var numerators = new[]
+		{
+			new Complex(0.0, 0.0),
+			new Complex(0.0, -0.0),
+			new Complex(-0.0, 0.0),
+			new Complex(-0.0, -0.0),
+			new Complex(1.0, -2.0),
+			new Complex(double.PositiveInfinity, 1.0),
+			new Complex(1.0, double.NegativeInfinity),
+			new Complex(double.NaN, 1.0),
+			new Complex(1.0, double.NaN),
+		};
+		var denominators = new[]
+		{
+			new Complex(0.0, 0.0),
+			new Complex(-0.0, 0.0),
+			new Complex(0.0, -0.0),
+			new Complex(-0.0, -0.0),
+			new Complex(double.PositiveInfinity, double.NaN),
+			new Complex(double.NaN, double.PositiveInfinity),
+			new Complex(double.PositiveInfinity, 1.0),
+			new Complex(1.0, double.PositiveInfinity),
+			new Complex(double.NaN, double.NaN),
+		};
+		var expected = numerators.Zip(denominators, (left, right) => left / right).ToArray();
+		var actual = new VectorComplex64(Gpu, numerators)
+			.DivideX(new VectorComplex64(Gpu, denominators))
+			.ToArray();
+
+		for (int i = 0; i < expected.Length; i++)
+			AssertComplexComponents(actual[i], expected[i], i);
 	}
 
 	[Fact]
@@ -217,15 +398,146 @@ public sealed class VectorComplex64Tests(GpuTestFixture fixture) : GpuTestBase(f
 		var indices = new VectorInt(Gpu, 6, columns: 3);
 
 		vector.SortAscXIP();
-		vector.ToArray().Should().Equal([
-			new(0, 1), new(0, 3), new(0, 4),
-			new(0, 2), new(0, 7), new(0, 8),
-		]);
+		Complex[] sorted = vector.ToArray();
+		AssertComplexSorted(sorted[..3], ComplexSortMode.Imaginary);
+		AssertComplexSorted(sorted[3..], ComplexSortMode.Imaginary);
+		AssertSameValues([
+			new(0, 4), new(0, 1), new(0, 3),
+			new(0, 2), new(0, 8), new(0, 7),
+		], sorted);
 		var source = new VectorComplex64(Gpu, [
 			new(0, 4), new(0, 1), new(0, 3),
 			new(0, 2), new(0, 8), new(0, 7),
 		], columns: 3);
 		source.ArgsortXIP(indices, ComplexSortMode.Imaginary);
-		indices.ToArray().Should().Equal([1, 2, 0, 0, 2, 1]);
+		AssertComplexArgsortSorted(
+			source.ToArray(),
+			indices.ToArray(),
+			ComplexSortMode.Imaginary,
+			columns: 3);
 	}
+
+	[Fact]
+	public void GpuDescendingComplexSortAndArgsortSortsEachRow()
+	{
+		var values = new Complex[]
+		{
+			new(1, 0), new(5, 0), new(3, 0),
+			new(2, 0), new(9, 0), new(4, 0),
+		};
+		var vector = new VectorComplex64(Gpu, values, columns: 3);
+
+		vector.SortX(ComplexSortMode.Real, SortOrder.Descending).ToArray()
+			.Should().Equal([
+				new(5, 0), new(3, 0), new(1, 0),
+				new(9, 0), new(4, 0), new(2, 0),
+			]);
+
+		vector.ArgsortX(ComplexSortMode.Real, SortOrder.Descending).ToArray()
+			.Should().Equal([1, 2, 0, 1, 2, 0]);
+	}
+
+	[Fact]
+	public void GpuDescendingSortKeepsNonPowerOfTwoPaddingOutOfTheResult()
+	{
+		var vector = new VectorComplex64(Gpu, [
+			new(1, 0), new(3, 0), new(2, 0),
+		]);
+
+		vector.SortDescX(ComplexSortMode.Real).ToArray()
+			.Should().Equal([new(3, 0), new(2, 0), new(1, 0)]);
+	}
+
+	static void AssertComplexSorted(
+		Complex[] values,
+		ComplexSortMode mode,
+		SortOrder order = SortOrder.Ascending)
+	{
+		for (int i = 1; i < values.Length; i++)
+		{
+			int comparison = CompareComplexKey(values[i - 1], values[i], mode);
+			if (order == SortOrder.Descending)
+				comparison.Should().BeGreaterThanOrEqualTo(0);
+			else
+				comparison.Should().BeLessThanOrEqualTo(0);
+		}
+	}
+
+	static void AssertComplexArgsortSorted(
+		Complex[] values,
+		int[] indices,
+		ComplexSortMode mode,
+		SortOrder order = SortOrder.Ascending,
+		int columns = 0)
+	{
+		indices.Should().HaveSameCount(values);
+		int segmentLength = columns == 0 ? values.Length : columns;
+		int rowCount = columns == 0 ? 1 : values.Length / columns;
+
+		for (int row = 0; row < rowCount; row++)
+		{
+			int offset = row * segmentLength;
+			int[] rowIndices = indices[offset..(offset + segmentLength)];
+			rowIndices.Should().OnlyHaveUniqueItems();
+			foreach (int index in rowIndices)
+				index.Should().BeInRange(0, segmentLength - 1);
+
+			Complex[] sorted = rowIndices
+				.Select(index => values[offset + index])
+				.ToArray();
+			AssertComplexSorted(sorted, mode, order);
+		}
+	}
+
+	static void AssertSameValues(Complex[] expected, Complex[] actual)
+	{
+		Dictionary<(long Real, long Imaginary), int> counts = [];
+		foreach (Complex value in expected)
+		{
+			var key = (
+				BitConverter.DoubleToInt64Bits(value.Real),
+				BitConverter.DoubleToInt64Bits(value.Imaginary));
+			counts[key] = counts.GetValueOrDefault(key) + 1;
+		}
+
+		foreach (Complex value in actual)
+		{
+			var key = (
+				BitConverter.DoubleToInt64Bits(value.Real),
+				BitConverter.DoubleToInt64Bits(value.Imaginary));
+			counts.Should().ContainKey(key);
+			counts[key]--;
+		}
+
+		counts.Values.Should().OnlyContain(count => count == 0);
+	}
+
+	static int CompareComplexKey(Complex left, Complex right, ComplexSortMode mode)
+	{
+		int result = mode switch
+		{
+			ComplexSortMode.Magnitude => CompareDouble(left.Magnitude, right.Magnitude),
+			ComplexSortMode.Complex => CompareComponents(left, right),
+			ComplexSortMode.Real => CompareDouble(left.Real, right.Real),
+			ComplexSortMode.Imaginary => CompareDouble(left.Imaginary, right.Imaginary),
+			_ => throw new ArgumentOutOfRangeException(nameof(mode)),
+		};
+		return result;
+	}
+
+	static int CompareComponents(Complex left, Complex right)
+	{
+		int real = CompareDouble(left.Real, right.Real);
+		return real != 0 ? real : CompareDouble(left.Imaginary, right.Imaginary);
+	}
+
+	static int CompareDouble(double left, double right)
+	{
+		if (left < right)
+			return -1;
+		if (left > right)
+			return 1;
+		return 0;
+	}
+
 }

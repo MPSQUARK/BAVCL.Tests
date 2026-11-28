@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace BAVCL.Tests.Helpers;
 
 public sealed class GpuTestFixture
@@ -12,5 +14,6 @@ public sealed class GpuTestFixture
         KernelModuleLoader.Load<int>(Gpu, KernelWorkloads.Sorting);
         KernelModuleLoader.Load<float>(Gpu, KernelWorkloads.Statistics);
         KernelModuleLoader.Load<int>(Gpu, KernelWorkloads.Statistics);
+        KernelModuleLoader.Load<Complex>(Gpu, KernelDomain.Arithmetic, KernelDomain.Mask, KernelDomain.Sorting);
     }
 }
