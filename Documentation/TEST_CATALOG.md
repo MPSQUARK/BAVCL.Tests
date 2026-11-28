@@ -21,6 +21,7 @@ Behavioral inventory of xUnit tests under [`Tests/`](../Tests/). Entries are **h
 - [Core / Statistics](#core--statistics)
 - [Core / Vector](#core--vector)
 - [Core / VectorBase](#core--vectorbase)
+- [Core / VectorComplex64](#core--vectorcomplex64)
 - [Core / VectorInt](#core--vectorint)
 - [Experimental](#experimental)
 - [Extensions](#extensions)
@@ -2141,6 +2142,112 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Core/VectorBase/VectorBaseShapeTests.cs` · `[Fact]`
 - **Given** 3×5.
 - **Then** `RowCount()` 3.
+
+## Core / VectorComplex64
+
+### `VectorComplex64Tests`
+
+#### `ConstructionAndCopyPreserveValuesAndShape` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** A four-element complex vector with two columns.
+- **Then** Length, column count, copied values, and equality match the source vector.
+
+#### `ArithmeticUsesSystemNumericsComplex` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** Two complex vectors with two elements each.
+- **Then** Addition, multiplication, and division match `System.Numerics.Complex` results.
+
+#### `FunctionsAndSignedZeroArePreservedBySystemNumerics` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** A complex vector containing a negative signed zero and a nonzero complex value.
+- **Then** Conjugation and exponential match `System.Numerics.Complex`, and the negative imaginary signed zero is preserved.
+
+#### `EqualityIsComponentWiseAndFiltersAndPartitions` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** A four-element complex vector, an equal copy, and a mask selecting alternating elements.
+- **Then** Component-wise equality is true, filtering returns selected values, and partitioning separates true and false lanes.
+
+#### `SortModesAndArgsortAreExplicit` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** Four complex values with differing real, imaginary, and magnitude ordering.
+- **Then** Complex and magnitude sorting, plus real-mode argsort, return the explicitly expected order.
+
+#### `GpuSortAndArgsortUseTheComplexDevicePath` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** A four-element complex vector.
+- **Then** GPU magnitude sorting matches magnitude, real, and imaginary tie ordering, and GPU real-mode argsort returns the expected indices.
+
+#### `GpuMagnitudeSortUsesRealThenImaginaryTieOrdering` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** Four equal-magnitude complex values with distinct real and imaginary components.
+- **Then** CPU and GPU magnitude sorting use real-first, then imaginary tie ordering.
+
+#### `KernelLoadingCompilesPairRepresentation` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** The complex pair representation and its arithmetic and mask kernel domains.
+- **Then** `KernelModuleLoader` compiles and loads those domains without error.
+
+#### `GpuArithmeticAndMasksExecuteOnPairRepresentation` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** Two complex vectors and a two-lane mask.
+- **Then** GPU arithmetic, scalar broadcast, equality and inequality comparisons, filtering, and partitioning produce the expected complex values and lanes.
+
+#### `GpuArithmeticAndComparisonBroadcastAcrossRows` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** A two-by-two complex matrix and a two-element complex row vector.
+- **Then** GPU row broadcasting produces the expected sums and repeated-row comparison identifies matching and nonmatching rows.
+
+#### `SortingUsesExplicitNaNAndRealTiePolicy` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** Complex values containing a NaN real component and ties in the real component.
+- **Then** Real-mode sorting places values according to the explicit NaN and imaginary tie policy, and complex-mode argsort returns the expected indices.
+
+#### `EmptyAndExtremeDivisionRemainWellDefined` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** An empty complex vector and a division involving maximum finite components.
+- **Then** Empty CPU and GPU operations remain empty, and extreme division returns the expected complex result.
+
+#### `GpuSortMatchesCpuForNaNAndTieOrdering` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** Complex values containing a NaN real component and real-component ties.
+- **Then** GPU real-mode sorting and complex-mode argsort match their CPU counterparts.
+
+#### `InvalidComplexSortModeIsRejectedByCpuAndGpu` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** A complex vector and an undefined `ComplexSortMode` value.
+- **Then** Both CPU and GPU sort operations throw `ArgumentOutOfRangeException`.
+
+#### `MaskFillAndInPlaceGpuOperationsPreserveComplexValues` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** A four-element complex vector, an alternating mask, and a complex fill value; the complex mask kernels are loaded for this test.
+- **Then** Masked fill changes only false lanes, and in-place GPU addition updates every complex value by the expected amount.
+
+#### `StructuralOperationsPreserveShapeAndOwnershipContract` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** A two-column four-element complex vector.
+- **Then** Reverse and slicing return expected values, flattening enables append, and the resulting column count is zero.
+
+#### `GpuSortHandlesRowsAndArgsortInPlace` — `VectorComplex64Tests`
+
+- **Source:** `Tests/Core/VectorComplex64/VectorComplex64Tests.cs` · `[Fact]`
+- **Given** A two-row, three-column complex matrix and a matching integer index vector.
+- **Then** GPU row-wise in-place sort orders each row, and in-place imaginary-mode argsort writes the expected indices.
 
 ## Core / VectorInt
 
