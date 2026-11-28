@@ -11,6 +11,7 @@ Behavioral inventory of xUnit tests under [`Tests/`](../Tests/). Entries are **h
 ## Table of contents
 
 - [Core / Enums](#core--enums)
+- [Core / Fourier](#core--fourier)
 - [Core / GPU](#core--gpu)
 - [Core / Generators](#core--generators)
 - [Core / Kernels](#core--kernels)
@@ -139,6 +140,22 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Core/GPU/StatisticsDomainLoadTests.cs` · `[Fact]` · `GpuSerial`
 - **Given** statistics GPU kernels **not** loaded on the device.
 - **Then** throws `KernelNotCompiledException` with message matching `*KernelDomain.Statistics*`
+
+### `FourierDomainLoadTests`
+
+#### `FftX_WithoutFourierDomain_ThrowsKernelNotCompiledException` — `FourierDomainLoadTests`
+
+- **Source:** `Tests/Core/GPU/FourierDomainLoadTests.cs` · `[Fact]` · `GpuSerial`
+- **Given** A GPU with only `KernelWorkloads.Default` loaded and a small float `Vector`.
+- **Then** `FftX` throws `KernelNotCompiledException` mentioning `fftRealFloat`.
+
+### `KernelModuleSharedIdsTests`
+
+#### `KernelDomain_AndSharedModule_EncodedIds_DoNotOverlap` — `KernelModuleSharedIdsTests`
+
+- **Source:** `Tests/Core/GPU/KernelModuleSharedIdsTests.cs` · `[Fact]`
+- **Given** The encoded values of `KernelDomain` and `KernelDomainSharedModule`.
+- **Then** Every kernel-domain ID is below the shared-module ID range.
 
 ### `SortingDomainLoadTests`
 
@@ -4027,6 +4044,145 @@ _Add untested edge cases here during review._
 - **Source:** `Tests/Utility/UtilTests.cs` · `[Fact]`
 - **Given** Empty `float[]`.
 - **Then** `Util.Min` throws `Exception` mentioning `Length 0`.
+
+## Core / Fourier
+
+### `FftPlanTests`
+
+#### `Impulse_ProducesUnitSpectrum` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** A length-four impulse with its first sample equal to one.
+- **Then** Every output frequency has real value one and zero imaginary value.
+
+#### `Constant_HasOnlyDcComponent` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** Eight samples with constant value two.
+- **Then** The DC component is sixteen and all other components are approximately zero.
+
+#### `Sinusoid_HasExpectedConjugatePeaks` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** A length-sixteen real sinusoid at frequency three.
+- **Then** Conjugate spectrum peaks occur at frequencies three and thirteen.
+
+#### `SupportedRadixLengths_SelectMixedRadix` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Theory]`
+- **Given** A transform length factored only by supported radices.
+- **Then** The plan selects the mixed-radix path and its inverse round trip recovers the input.
+- **Cases:**
+  - length=2
+  - length=3
+  - length=5
+  - length=12
+  - length=35
+
+#### `PrimeLength_SelectsBluesteinAndMatchesReference` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** An eleven-sample complex signal.
+- **Then** The plan selects Bluestein and matches a direct DFT within `2e-3`.
+
+#### `Inverse_UsesOneOverNNormalization` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** A length-seven complex signal transformed forward and then inverse.
+- **Then** The round trip matches the original signal using one-over-N inverse normalization.
+
+#### `LengthOne_IsIdentity` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** A single complex sample.
+- **Then** The transform returns the sample unchanged.
+
+#### `UnsupportedFactors_SelectBluestein` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Theory]`
+- **Given** Lengths containing factors outside 2, 3, 5, and 7.
+- **Then** The plan selects Bluestein and its inverse round trip recovers the input.
+- **Cases:** 11, 22, 26, and 33.
+
+#### `MixedRadix_MatchesIndependentReference` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Theory]`
+- **Given** Complex signals at supported mixed-radix lengths.
+- **Then** The transform matches an independent direct DFT reference.
+
+#### `Transform_AllowsExactAliasing` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** The same buffer as input and output.
+- **Then** The transform matches the independent reference.
+
+#### `TwoDimensions_AreSeparableAcrossRowsAndColumns` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** A three-by-four row-major complex array.
+- **Then** The 2D plan matches independent direct row and column transforms.
+
+#### `TwoDimensions_AllowsExactAliasingAndInverseRoundTrip` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** A three-by-five matrix transformed in place.
+- **Then** The inverse transform recovers the original matrix.
+
+#### `MismatchedLayout_ThrowsBeforeExecution` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** Input/output spans with lengths that do not match a 1D or 2D plan.
+- **Then** The plan rejects the layout with an argument exception before execution.
+
+#### `OversizedPlans_ThrowArgumentOutOfRange` — `FftPlanTests`
+
+- **Source:** `Tests/Core/Fourier/FftPlanTests.cs` · `[Fact]`
+- **Given** Lengths that would overflow the convolution or 2D storage size.
+- **Then** Plan construction throws `ArgumentOutOfRangeException`.
+
+### `PublicFourierTests`
+
+#### `Vector_FftRoundTripsAgainstRealReference` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Theory]`
+- **Given** A GPU vector containing a sinusoid plus linear trend at lengths 2, 3, 12, 35, and 11.
+- **Then** CPU FFT followed by inverse FFT recovers the input within `2e-3`.
+
+#### `VectorInt_FftProducesIndependentSplitOutputs` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** A GPU `VectorInt` `[1, 2, 3, 4, 5]`.
+- **Then** The FFT exposes independent real and imaginary vectors, and the real DC component is approximately `15`.
+
+#### `FftX_MatchesCpuAndSupportsTwoDimensions` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** A 2×3 GPU float vector.
+- **Then** `FftX` real and imaginary outputs match the CPU FFT.
+
+#### `FftX_OneDimensionalPrimeLengthsMatchCpu` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Theory]`
+- **Given** GPU float vectors of prime lengths 5 and 11.
+- **Then** `FftX` real and imaginary outputs match the CPU FFT.
+
+#### `VectorInt_FftX_TwoDimensionsMatchesCpu` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** A 2×3 GPU `VectorInt`.
+- **Then** `FftX` real and imaginary outputs match the CPU FFT.
+
+#### `FftResult_RejectsInvalidPartContracts` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** Real and imaginary vectors with mismatched or non-rectangular shapes.
+- **Then** Constructing `FftResult` throws `ArgumentException`.
+
+#### `EmptyInputIsRejected` — `PublicFourierTests`
+
+- **Source:** `Tests/Core/Fourier/PublicFourierTests.cs` · `[Fact]`
+- **Given** An empty GPU vector.
+- **Then** Calling `Fft` throws `ArgumentOutOfRangeException`.
 
 ---
 
